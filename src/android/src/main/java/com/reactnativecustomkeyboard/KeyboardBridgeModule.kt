@@ -333,7 +333,12 @@ class KeyboardBridgeModule(
     map.putBoolean("isNumber", isNumberClass)
     map.putBoolean("isPhone", inputClass == InputType.TYPE_CLASS_PHONE)
     map.putBoolean("isDatetime", inputClass == InputType.TYPE_CLASS_DATETIME)
-    map.putBoolean("isEmail", isTextClass && variation == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
+    map.putBoolean(
+        "isEmail",
+        isTextClass &&
+            (variation == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS ||
+                variation == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS),
+    )
     map.putBoolean("isUri", isTextClass && variation == InputType.TYPE_TEXT_VARIATION_URI)
     map.putBoolean(
         "isMultiline", isTextClass && (info.inputType and InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0)

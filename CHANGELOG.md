@@ -7,6 +7,12 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-25
+
+### Fixed
+
+- Android: `isEmail` was `false` for email fields on web pages.
+
 ## [0.2.0] - 2026-12-25
 
 ### Added
