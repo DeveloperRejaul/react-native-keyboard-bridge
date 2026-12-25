@@ -3,11 +3,13 @@
  */
 
 import { AppRegistry } from 'react-native';
+import { isKeyboardRuntime } from 'react-native-keyboard-bridge';
 import App from './App';
 import KeyboardApp from './src/keyboard/KeyboardApp';
 import { name as appName } from './app.json';
 
-AppRegistry.registerComponent(appName, () => App);
-// Rendered inside CustomKeyboardService's own ReactRootView (src/android) —
-// see docs/adr/ADR-003-android-ime-standalone-bridge.md.
-AppRegistry.registerComponent('KeyboardApp', () => KeyboardApp);
+// One name for both: the app and the keyboard run in separate JS runtimes, so each registers its
+// own component under it. See docs/adr/ADR-011.
+AppRegistry.registerComponent(appName, () =>
+  isKeyboardRuntime() ? KeyboardApp : App,
+);

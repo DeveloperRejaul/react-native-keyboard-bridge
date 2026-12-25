@@ -92,11 +92,23 @@ function setSelection(start: number, end: number): void;
 function getTextBeforeCursor(length: number): Promise<string>;
 function getTextAfterCursor(length: number): Promise<string>;
 function getSelectedText(): Promise<string>;
+function getExtractedText(): Promise<ExtractedText | null>;
 function sendKeyEvent(keyCode: number): void;
 function performEditorAction(actionCode: number): void;
+function setComposingText(text: string, newCursorPosition?: number): void; // default 1
+function setComposingRegion(start: number, end: number): void;
+function finishComposingText(): void;
+function beginBatchEdit(): void;
+function endBatchEdit(): void;
 function switchToPreviousInputMethod(): void;
+function switchToNextInputMethod(): void;
 function hideKeyboard(): void;
 function getCursorCapsMode(reqModes?: number): Promise<number>; // defaults to CapsModeRequest.SENTENCES
+function getCurrentEditorInfo(): Promise<EditorInfoDescriptor | null>;
+function onEditorInfoChange(listener: (info: EditorInfoDescriptor) => void): () => void;
+function onSelectionChange(listener: (change: SelectionChangeDescriptor) => void): () => void;
+function performHapticFeedback(): void;
+function playClickSound(effect?: string): void; // one of SoundEffect
 ```
 This file (`bridge.ts`) runs on **both** platforms now (see ADR-008): Android's
 `CustomKeyboardService` and iOS's `KeyboardViewController` both host real React Native and both
@@ -127,11 +139,23 @@ available, so a shared `KeyboardApp.tsx` never needs to guard for it.
 | `setSelection` | ❌ | no absolute-offset selection API |
 | `getExtractedText` | ❌ | no `ExtractedText`-shaped API |
 | `sendKeyEvent` | ❌ | no key-event-injection API |
-| `performEditorAction` | ❌ | no generic "perform action" API |
-| `setComposingText` / `setComposingRegion` / `finishComposingText` | ❌ | no marked/composing-text API for extensions |
+| `performEditorAction` | ⚠️ approximated | types a return, which fires the field's own action; `actionCode` ignored |
+| `setComposingText` / `finishComposingText` | ✅ | `setMarkedText` / `unmarkText` |
+| `setComposingRegion` | ❌ | no API to mark existing text |
 | `beginBatchEdit` / `endBatchEdit` | ❌ | no batch-edit concept |
 | `getCurrentEditorInfo` / `onEditorInfoChange` / `onSelectionChange` | ❌ | no `EditorInfo` descriptor or event-emitter mechanism wired up on the iOS side |
-| `hideKeyboard` | ❌ | no self-dismiss API for third-party keyboard extensions |
+| `hideKeyboard` | ✅ | `dismissKeyboard()` |
+| `isKeyboardRuntime` | ✅ | |
+| `getSharedItem` / `setSharedItem` / `subscribeSharedItem` | ✅* | App Group container; needs `keyboard.ios.appGroup`. *The keyboard needs Full Access to write |
+| `setKeyboardHeight` | ⚠️ partial | `visible` only; keyboards can't draw above themselves |
+| `playKeySound` / `preloadKeySound` | ✅* | *needs Full Access in the keyboard |
+| `vibrateKey` | ⚠️ partial* | one haptic tap at `amplitude`; `ms`/`respectSilent` ignored |
+| `copySelection` / `cutSelection` / `pasteClipboard` / `getClipboardText` | ✅* | *needs Full Access; reading may show the system paste prompt |
+| `setClipboardHistoryEnabled` | ⚠️ partial* | records only copies made through this keyboard |
+| `undo` / `redo` | ❌ | no undo API for extensions |
+| `isKeyboardEnabled` / `onKeyboardStateChange` | ⚠️ partial | reads the undocumented `AppleKeyboards` default; re-checked when the app returns to the foreground |
+| `isKeyboardSelected` | ❌ | always `false`; no API |
+| `persistImage` / `prunePersistedImages` | ✅ | `file://` uris only; copied into the App Group container |
 
 ❌ rows are Android only; the iOS native module's same-named method is a silent no-op (or
 resolves a safe default, e.g. `null`/`''`, for value-returning ones).
@@ -143,12 +167,13 @@ inserted text. `switchToPreviousInputMethod`/`hideKeyboard` back a
 "globe"/"hide keyboard" key. `getCursorCapsMode` lets a keyboard
 auto-capitalize the next letter the way system keyboards do.
 
-Three constant maps are exported alongside these, so callers don't have to
+Four constant maps are exported alongside these, so callers don't have to
 remember Android's raw integer codes:
 ```ts
 const KeyEventCodes: { ENTER, DEL, TAB, SPACE, ESCAPE, FORWARD_DEL, DPAD_LEFT, DPAD_RIGHT, DPAD_UP, DPAD_DOWN };
 const EditorActions: { UNSPECIFIED, NONE, GO, SEARCH, SEND, NEXT, DONE, PREVIOUS };
 const CapsModeRequest: { CHARACTERS, WORDS, SENTENCES };
+const SoundEffect: { STANDARD, SPACEBAR, DELETE, RETURN, INVALID };
 ```
 
 ### `openInputMethodSettings` / `showInputMethodPicker` / `isKeyboardEnabled` / `isKeyboardSelected`
@@ -165,9 +190,81 @@ function isKeyboardSelected(): Promise<boolean>;
 Settings' keyboard-management screen directly; iOS can only open this app's
 own Settings page (Apple exposes no deeper deep link), from which the user
 still navigates to General > Keyboard > Keyboards themselves.
-`showInputMethodPicker`/`isKeyboardEnabled`/`isKeyboardSelected` are Android
-only — iOS has no API for a containing app to do either, so these resolve a
-safe default (`false`/no-op) there instead of throwing.
+`showInputMethodPicker` and `isKeyboardSelected` are Android only (a no-op and `false` on iOS);
+`isKeyboardEnabled` works on both, see the parity table.
+
+### Keyboard configuration (`app.json`)
+Optional `keyboard` object in the consuming app's `app.json` — the same file `index.js` already
+imports the app's own component name from:
+```json
+{
+  "name": "MyApp",
+  "keyboard": {
+    "initialWindowHeight": 500,
+    "initialVisibleHeight": 300,
+    "reactPackages": ["com.example.SomePackage"],
+    "ios": { "appGroup": "group.com.example.myapp" }
+  }
+}
+```
+```js
+import { isKeyboardRuntime } from 'react-native-keyboard-bridge';
+import { name as appName } from './app.json';
+// The app and the keyboard run in separate JS runtimes, so one name serves both.
+AppRegistry.registerComponent(appName, () => (isKeyboardRuntime() ? KeyboardApp : App));
+```
+| Field | Default | Meaning |
+|---|---|---|
+| `name` | the app's own `name` | Only needed to register the keyboard under a separate component name. Android reads it at build time; on iOS re-run `setup-ios` after changing either name. |
+| `initialWindowHeight` / `initialVisibleHeight` | size to content | Android. Heights in dp used until JS calls `setKeyboardHeight`. |
+| `reactPackages` | `[]` | Android. Fully qualified `ReactPackage` classes (no-argument constructor) for native libraries used *in the keyboard UI* — autolinking does not reach the keyboard's own ReactHost. Reanimated, Worklets and react-native-svg are added automatically when installed. |
+| `ios.appGroup` | none | iOS. App Group id through which app and keyboard share storage and images. `setup-ios` adds it to both targets' Info.plist and entitlements; it must also be registered to your Apple team. |
+
+### Shared storage, clipboard, feedback, height, state
+See the parity table above for iOS differences.
+```ts
+function isKeyboardRuntime(): boolean;
+
+// Host app <-> keyboard, persisted, live. Not encrypted.
+function getSharedItem(key: string): Promise<string | null>;
+function setSharedItem(key: string, value: string | null): void;
+function subscribeSharedItem(key: string, listener: (value: string | null) => void): () => void;
+
+// Inside the keyboard
+function setKeyboardHeight(height: KeyboardHeight): void;
+function copySelection(): void;
+function cutSelection(): void;
+function pasteClipboard(): void;
+function getClipboardText(): Promise<string | null>;
+function setClipboardHistoryEnabled(enabled: boolean, options?: ClipboardHistoryOptions): void;
+function undo(): void;
+function redo(): void;
+
+// Either side (e.g. sound previews in the app)
+type KeySoundId = 'classic' | 'soft' | 'mech' | 'type' | 'bubble' | 'water';
+function playKeySound(id: KeySoundId, options?: KeySoundOptions): void;
+function preloadKeySound(id: KeySoundId): void;
+function vibrateKey(ms: number, options?: VibrateOptions): void;
+
+// Inside the host app
+function onKeyboardStateChange(listener: (state: KeyboardState) => void): () => void;
+function persistImage(uri: string): Promise<string>;
+function prunePersistedImages(keepUris: string[]): void;
+
+interface KeyboardHeight { visible: number; window?: number }              // window defaults to visible
+interface ClipboardHistoryOptions { storageKey?: string; maxItems?: number } // CLIPBOARD_HISTORY_KEY, 20
+interface KeySoundOptions { volume?: number; rate?: number; respectSilent?: boolean } // 1, 1, true
+interface VibrateOptions { amplitude?: number; respectSilent?: boolean }   // 128, true
+interface KeyboardState { isEnabled: boolean; isSelected: boolean }
+```
+- `setKeyboardHeight`: keep `window` constant and change only `visible` to animate height without
+  the system re-laying out the window.
+- **iOS Full Access**: rows marked * need the user to turn on "Allow Full Access", which the
+  extension can only offer with `RequestsOpenAccess` set to `true` in its Info.plist. Without it
+  they quietly do nothing.
+- `setClipboardHistoryEnabled` is off by default and records what the user copies to on-device
+  storage (`CLIPBOARD_HISTORY_KEY`, a JSON string array), so tie it to a user setting. Password
+  fields and clips marked sensitive are skipped.
 
 ## Native modules
 
@@ -190,7 +287,7 @@ are app-specific, not library defaults).
 ### iOS (`src/ios`)
 `KeyboardViewController` boots real React Native — `RNKeyboardBootstrap`
 wraps `RCTReactNativeFactory`/`RCTAppDependencyProvider` and requests a
-`"KeyboardApp"` surface via `RCTRootViewFactory.view(withModuleName:)` (no
+keyboard surface (named by `app.json`) via `RCTRootViewFactory.view(withModuleName:)` (no
 `UIWindow` needed, unlike the factory's usual `startReactNative` entry point
 — extensions don't have one). See ADR-008 (supersedes ADR-005's
 JavaScriptCore mini-runtime, itself supersedes ADR-001/ADR-004).
@@ -205,10 +302,9 @@ bridge functions this covers. `performHapticFeedback` uses
 (`KeyboardViewController` conforms to `UIInputViewAudioFeedback` for this to
 work, per Apple's own custom-keyboard guidance).
 
-`KeyboardSettingsModule.swift`/`.m` (registered on the *host app's* own
-ReactHost, not the extension's) exposes `openInputMethodSettings` — opens
-this app's own Settings page, the closest iOS allows a containing app to get
-to enabling its keyboard extension.
+`KeyboardSettingsModule.swift`/`.m` runs in the *host app's* own ReactHost, not the extension's.
+Both modules inherit storage, sounds and vibration from `SharedServicesModule.swift`
+(`SharedStore.swift`, `KeySound.swift`), which `setup-ios` compiles into both targets.
 
 ### CLI (`bin/cli.js`)
 Installed as the `react-native-keyboard-bridge` binary — run via

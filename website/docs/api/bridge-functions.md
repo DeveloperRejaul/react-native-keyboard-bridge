@@ -19,11 +19,23 @@ function setSelection(start: number, end: number): void;
 function getTextBeforeCursor(length: number): Promise<string>;
 function getTextAfterCursor(length: number): Promise<string>;
 function getSelectedText(): Promise<string>;
+function getExtractedText(): Promise<ExtractedText | null>;
 function sendKeyEvent(keyCode: number): void;
 function performEditorAction(actionCode: number): void;
+function setComposingText(text: string, newCursorPosition?: number): void; // default 1
+function setComposingRegion(start: number, end: number): void;
+function finishComposingText(): void;
+function beginBatchEdit(): void;
+function endBatchEdit(): void;
 function switchToPreviousInputMethod(): void;
+function switchToNextInputMethod(): void;
 function hideKeyboard(): void;
 function getCursorCapsMode(reqModes?: number): Promise<number>; // defaults to CapsModeRequest.SENTENCES
+function getCurrentEditorInfo(): Promise<EditorInfoDescriptor | null>;
+function onEditorInfoChange(listener: (info: EditorInfoDescriptor) => void): () => void;
+function onSelectionChange(listener: (change: SelectionChangeDescriptor) => void): () => void;
+function performHapticFeedback(): void;
+function playClickSound(effect?: string): void; // one of SoundEffect
 ```
 
 `bridge.ts` runs on **both** platforms: Android's `CustomKeyboardService` and iOS's
@@ -54,11 +66,23 @@ with no iOS implementation are still defined in the iOS native module, as **safe
 | `setSelection` | ❌ | no absolute-offset selection API |
 | `getExtractedText` | ❌ | no `ExtractedText`-shaped API |
 | `sendKeyEvent` | ❌ | no key-event-injection API |
-| `performEditorAction` | ❌ | no generic "perform action" API |
-| `setComposingText` / `setComposingRegion` / `finishComposingText` | ❌ | no marked/composing-text API for extensions |
+| `performEditorAction` | ⚠️ approximated | types a return, which fires the field's own action; `actionCode` ignored |
+| `setComposingText` / `finishComposingText` | ✅ | `setMarkedText` / `unmarkText` |
+| `setComposingRegion` | ❌ | no API to mark existing text |
 | `beginBatchEdit` / `endBatchEdit` | ❌ | no batch-edit concept |
 | `getCurrentEditorInfo` / `onEditorInfoChange` / `onSelectionChange` | ❌ | no `EditorInfo` descriptor or event-emitter mechanism wired up on the iOS side |
-| `hideKeyboard` | ❌ | no self-dismiss API for third-party keyboard extensions |
+| `hideKeyboard` | ✅ | `dismissKeyboard()` |
+| `isKeyboardRuntime` | ✅ | |
+| `getSharedItem` / `setSharedItem` / `subscribeSharedItem` | ✅* | App Group container; needs `keyboard.ios.appGroup`. *The keyboard needs Full Access to write |
+| `setKeyboardHeight` | ⚠️ partial | `visible` only; keyboards can't draw above themselves |
+| `playKeySound` / `preloadKeySound` | ✅* | *needs Full Access in the keyboard |
+| `vibrateKey` | ⚠️ partial* | one haptic tap at `amplitude`; `ms`/`respectSilent` ignored |
+| `copySelection` / `cutSelection` / `pasteClipboard` / `getClipboardText` | ✅* | *needs Full Access; reading may show the system paste prompt |
+| `setClipboardHistoryEnabled` | ⚠️ partial* | records only copies made through this keyboard |
+| `undo` / `redo` | ❌ | no undo API for extensions |
+| `isKeyboardEnabled` / `onKeyboardStateChange` | ⚠️ partial | reads the undocumented `AppleKeyboards` default; re-checked when the app returns to the foreground |
+| `isKeyboardSelected` | ❌ | always `false`; no API |
+| `persistImage` / `prunePersistedImages` | ✅ | `file://` uris only; copied into the App Group container |
 
 ❌ rows are Android only; the iOS native module's same-named method is a silent no-op (or resolves
 a safe default, e.g. `null`/`''`, for value-returning ones).
@@ -69,13 +93,14 @@ own IME action instead of inserted text. `switchToPreviousInputMethod`/`hideKeyb
 "globe"/"hide keyboard" key. `getCursorCapsMode` lets a keyboard auto-capitalize the next letter
 the way system keyboards do.
 
-Three constant maps are exported alongside these, so callers don't have to remember Android's raw
+Four constant maps are exported alongside these, so callers don't have to remember Android's raw
 integer codes:
 
 ```ts showLineNumbers
 const KeyEventCodes: { ENTER, DEL, TAB, SPACE, ESCAPE, FORWARD_DEL, DPAD_LEFT, DPAD_RIGHT, DPAD_UP, DPAD_DOWN };
 const EditorActions: { UNSPECIFIED, NONE, GO, SEARCH, SEND, NEXT, DONE, PREVIOUS };
 const CapsModeRequest: { CHARACTERS, WORDS, SENTENCES };
+const SoundEffect: { STANDARD, SPACEBAR, DELETE, RETURN, INVALID };
 ```
 
 ## Settings functions
@@ -94,6 +119,26 @@ function isKeyboardSelected(): Promise<boolean>;
 `openInputMethodSettings` works on both platforms: Android opens system Settings'
 keyboard-management screen directly; iOS can only open this app's own Settings page (Apple exposes
 no deeper deep link), from which the user still navigates to General > Keyboard > Keyboards
-themselves. `showInputMethodPicker`/`isKeyboardEnabled`/`isKeyboardSelected` are Android only — iOS
-has no API for a containing app to do either, so these resolve a safe default (`false`/no-op)
-there instead of throwing.
+themselves. `showInputMethodPicker` and `isKeyboardSelected` are Android only (a no-op and `false` on iOS);
+`isKeyboardEnabled` works on both, see the parity table.
+
+## Editor state
+
+```ts showLineNumbers
+interface ExtractedText { text: string; selectionStart: number; selectionEnd: number; startOffset: number }
+interface SelectionChangeDescriptor { oldSelStart: number; oldSelEnd: number; newSelStart: number; newSelEnd: number }
+interface EditorInfoDescriptor {
+  inputType: number; imeOptions: number; imeAction: number; actionId: number; fieldId: number;
+  packageName: string | null; hintText: string | null; label: string | null; privateImeOptions: string | null;
+  isPassword: boolean; isNumber: boolean; isPhone: boolean; isDatetime: boolean; isEmail: boolean;
+  isUri: boolean; isMultiline: boolean;
+}
+```
+
+Android only. Use `onEditorInfoChange` to switch layout per field (`isNumber`, `isEmail`) and to turn
+off suggestions when `isPassword` is true.
+
+## See also
+
+- [Keyboard services](./keyboard-services): shared storage, clipboard, sounds, height, state, images
+- [Configuration](./configuration): `app.json`, App Groups, Full Access

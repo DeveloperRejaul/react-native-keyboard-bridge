@@ -11,20 +11,10 @@ import UIKit
 ///
 /// Legacy-style `RCTEventEmitter` subclass (not a TurboModule) — auto-registers via Objective-C
 /// runtime class scanning the moment it's linked into a target, unlike Android's explicit
-/// `ReactPackage` list. `RCTEventEmitter` (not plain `NSObject`) so `NativeEventEmitter`'s
-/// `addListener`/`removeListeners` calls from `onEditorInfoChange`/`onSelectionChange` don't warn,
-/// even though this module doesn't emit any events yet (`supportedEvents` is empty — see below).
+/// `ReactPackage` list. `onEditorInfoChange`/`onSelectionChange` have no iOS-side emitter — see
+/// docs/api.md's parity table.
 @objc(KeyboardBridge)
-final class KeyboardBridgeModule: RCTEventEmitter {
-    override static func requiresMainQueueSetup() -> Bool { true }
-
-    override func supportedEvents() -> [String]! {
-        // onEditorInfoChange/onSelectionChange (bridge.ts) have no iOS-side emitter yet — see
-        // docs/api.md's parity table. Declared empty (not omitted) so RCTEventEmitter doesn't
-        // warn about undeclared events if that's ever wired up incompletely.
-        []
-    }
-
+final class KeyboardBridgeModule: SharedServicesModule {
     private var proxy: UITextDocumentProxy? { KeyboardViewController.current?.textDocumentProxy }
 
     // -- Text editing (Android + iOS — see docs/api.md's bridge-function parity table) --------
@@ -109,6 +99,83 @@ final class KeyboardBridgeModule: RCTEventEmitter {
         UIDevice.current.playInputClick()
     }
 
+    // -- Editor action / composing text / dismissal --------------------------------------------
+
+    /// Extensions can't trigger a specific action; a return fires whatever the field defines.
+    @objc func performEditorAction(_ actionCode: NSNumber) {
+        proxy?.insertText("\n")
+    }
+
+    @objc func setComposingText(_ text: String, newCursorPosition: NSNumber) {
+        proxy?.setMarkedText(text, selectedRange: NSRange(location: text.utf16.count, length: 0))
+    }
+
+    @objc func finishComposingText() {
+        proxy?.unmarkText()
+    }
+
+    @objc func hideKeyboard() {
+        KeyboardViewController.current?.dismissKeyboard()
+    }
+
+    @objc func setKeyboardHeights(_ window: NSNumber, visible: NSNumber) {
+        KeyboardViewController.current?.setHeight(CGFloat(visible.doubleValue))
+    }
+
+    // -- Clipboard ------------------------------------------------------------------------------
+
+    private var historyKey: String?
+    private var historyLimit = 0
+
+    /// Without "Allow Full Access" the pasteboard is unavailable to extensions.
+    private var pasteboard: UIPasteboard? {
+        KeyboardViewController.current?.hasFullAccess == true ? .general : nil
+    }
+
+    private func copySelectedText() -> Bool {
+        guard let pasteboard, let text = proxy?.selectedText, !text.isEmpty else { return false }
+        pasteboard.string = text
+        recordInHistory(text)
+        return true
+    }
+
+    @objc func copySelection() {
+        _ = copySelectedText()
+    }
+
+    @objc func cutSelection() {
+        if copySelectedText() { proxy?.deleteBackward() }
+    }
+
+    @objc func pasteClipboard() {
+        if let text = pasteboard?.string { proxy?.insertText(text) }
+    }
+
+    @objc func getClipboardText(_ resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
+        // The marker password managers use for secrets.
+        guard let pasteboard, !pasteboard.contains(pasteboardTypes: ["org.nspasteboard.ConcealedType"]),
+              let text = pasteboard.string,
+              !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        else { return resolve(nil) }
+        resolve(text)
+    }
+
+    @objc func setClipboardHistoryEnabled(_ enabled: Bool, storageKey: String, maxItems: NSNumber) {
+        historyKey = enabled ? storageKey : nil
+        historyLimit = max(maxItems.intValue, 1)
+    }
+
+    /// Only this keyboard's own copies: reading other apps' would show a paste prompt each time.
+    private func recordInHistory(_ text: String) {
+        guard let historyKey, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        let stored = SharedStore.shared.get(historyKey).map { Data($0.utf8) }
+        let previous = stored.flatMap { try? JSONDecoder().decode([String].self, from: $0) } ?? []
+        let items = Array(([text] + previous.filter { $0 != text }).prefix(historyLimit))
+        if let json = try? JSONEncoder().encode(items) {
+            SharedStore.shared.set(historyKey, String(decoding: json, as: UTF8.self))
+        }
+    }
+
     // -- Android only: no iOS UITextDocumentProxy/UIInputViewController equivalent exists for any
     // of these (see docs/api.md's bridge-function parity table for why, function by function).
     // Safe no-ops/resolved defaults — matching bridge.ts's own convention when its native module
@@ -123,19 +190,15 @@ final class KeyboardBridgeModule: RCTEventEmitter {
 
     @objc func sendKeyEvent(_ keyCode: NSNumber) {}
 
-    @objc func performEditorAction(_ actionCode: NSNumber) {}
-
-    @objc func setComposingText(_ text: String, newCursorPosition: NSNumber) {}
-
     @objc func setComposingRegion(_ start: NSNumber, end: NSNumber) {}
-
-    @objc func finishComposingText() {}
 
     @objc func beginBatchEdit() {}
 
     @objc func endBatchEdit() {}
 
-    @objc func hideKeyboard() {}
+    @objc func undo() {}
+
+    @objc func redo() {}
 
     @objc func getCurrentEditorInfo(_ resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
         resolve(nil)

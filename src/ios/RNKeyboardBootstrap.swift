@@ -27,11 +27,14 @@ final class RNKeyboardBootstrap {
         self.factory = factory
     }
 
-    /// Requests the "KeyboardApp" surface from the same JS bundle the host app's own AppRegistry
+    /// Requests the keyboard's surface from the same JS bundle the host app's own AppRegistry
     /// registers it in (see example/index.js) — same one-bundle-many-components pattern Android
-    /// already uses (`assets://index.android.bundle`, component name "KeyboardApp").
+    /// already uses (`assets://index.android.bundle`, component name from app.json).
+    /// `setup-ios` copies that name into the extension's Info.plist; "KeyboardApp" when unset.
     func makeKeyboardView() -> UIView {
-        factory.rootViewFactory.view(withModuleName: "KeyboardApp")
+        let name = Bundle(for: RNKeyboardBootstrap.self)
+            .object(forInfoDictionaryKey: "KeyboardComponentName") as? String
+        return factory.rootViewFactory.view(withModuleName: name ?? "KeyboardApp")
     }
 }
 

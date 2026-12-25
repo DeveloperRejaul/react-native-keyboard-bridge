@@ -10,6 +10,13 @@ file running live on **both** Android and iOS (real React Native, Hermes + JSI +
 the bridge/settings functions, this package also supplies the `Key`/`KeyRow` data shape used by
 the gesture-matching feature, word prediction, and iOS's setup CLI.
 
+| Page | Covers |
+|---|---|
+| [Bridge functions](./bridge-functions) | Typing, cursor, editor info, and the Android/iOS parity table |
+| [Configuration](./configuration) | `app.json`, native libraries, App Groups, Full Access |
+| [Keyboard services](./keyboard-services) | Shared storage, clipboard, sounds, vibration, height, state, images |
+| This page | Key data, gestures and word prediction |
+
 ## `Key` / `KeyRow` / `KeyAction`
 
 ```ts showLineNumbers

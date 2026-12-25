@@ -13,6 +13,9 @@
   these two small resources itself (see AGENTS.md and example/android/app/src/main/res/).
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- For vibrate() (KeySound.kt). A normal permission: granted at install, no prompt. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <application>
         <service
             android:name="com.reactnativecustomkeyboard.CustomKeyboardService"

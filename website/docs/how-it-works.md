@@ -16,6 +16,13 @@ surface is smaller than Android's. See the [bridge function parity table](./api/
 for exactly which functions are fully supported, approximated, or Android-only (calling an
 Android-only function on iOS is a safe no-op, never a crash).
 
+## App and keyboard: two runtimes, one bundle
+
+Your app and your keyboard load the same JS bundle in **separate JS runtimes**, so variables, React
+state and stores are not shared. `isKeyboardRuntime()` tells you which one you are in, and
+[shared storage](./api/keyboard-services#shared-storage) passes data between them live. On Android
+both run in one process; on iOS they are separate processes that share files through an App Group.
+
 ## Status
 
 Verified on real tooling, not just compiled:
@@ -32,8 +39,12 @@ Verified on real tooling, not just compiled:
 - **The one-command `setup-ios`/`build-keyboard` CLI** verified against a real consumer app,
   driven exactly the way an external project would use it.
 
+- **Keyboard services** (0.2.0): shared storage, clipboard, history, height and enabled state were
+  exercised in a running keyboard on an Android emulator and an iOS simulator with Full Access on.
+
 ### Known gaps
 
+- Key sounds and vibration ran without errors, but have not been confirmed on physical devices.
 - No XCTest coverage yet for iOS's `RNKeyboardBootstrap`/`KeyboardBridgeModule` themselves.
 - No real-device memory verification for iOS yet — Simulator doesn't enforce Apple's actual
   extension memory ceiling, so this is the one open risk from moving iOS to full React Native.

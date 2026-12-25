@@ -7,6 +7,11 @@ authors: [rejaul]
 tags: [ux, react-native, keyboard]
 ---
 
+:::note Updated for 0.2.0
+`performEditorAction` now works on iOS (it types a return), and `playKeySound`/`vibrateKey` add
+adjustable sounds and vibration. See [Keyboard services](https://keyboardbridge.github.io/docs/api/keyboard-services).
+:::
+
 A keyboard that only commits the right characters still feels wrong if it doesn't vibrate, click,
 or auto-capitalize the way the system keyboard does. Those details are small individually, but
 they're the difference between "a keyboard" and "the keyboard I forgot wasn't the system one."

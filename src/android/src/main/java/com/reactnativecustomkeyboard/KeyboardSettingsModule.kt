@@ -5,10 +5,14 @@ import android.content.Context
 import android.content.Intent
 import android.provider.Settings
 import android.view.inputmethod.InputMethodManager
+import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
+import com.facebook.react.bridge.ReadableArray
+import com.facebook.react.modules.core.DeviceEventManagerModule
+import java.io.IOException
 
 /**
  * Runs in the *host app's own* ReactHost (registered via `MainApplication`'s `PackageList`) —
@@ -53,12 +57,7 @@ class KeyboardSettingsModule(reactContext: ReactApplicationContext) :
    * public API reads the same information without that restriction. */
   @ReactMethod
   fun isKeyboardEnabled(promise: Promise) {
-    val imm =
-        reactApplicationContext.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
-    val isEnabled =
-        imm?.enabledInputMethodList?.any { it.component.flattenToShortString() == componentName() }
-            ?: false
-    promise.resolve(isEnabled)
+    promise.resolve(isEnabled())
   }
 
   /** Resolves whether this keyboard is the user's *currently active* default input method.
@@ -66,13 +65,115 @@ class KeyboardSettingsModule(reactContext: ReactApplicationContext) :
    * still resolves `false` instead of rejecting if a future OS version restricts it too. */
   @ReactMethod
   fun isKeyboardSelected(promise: Promise) {
-    val selected =
-        try {
-          Settings.Secure.getString(
-              reactApplicationContext.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
-        } catch (e: SecurityException) {
-          null
-        }
-    promise.resolve(selected == componentName())
+    promise.resolve(isSelected())
+  }
+
+  private fun isEnabled(): Boolean {
+    val imm =
+        reactApplicationContext.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+    return imm?.enabledInputMethodList?.any { it.component.flattenToShortString() == componentName() }
+        ?: false
+  }
+
+  private fun isSelected(): Boolean =
+      try {
+        Settings.Secure.getString(
+            reactApplicationContext.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD) == componentName()
+      } catch (e: SecurityException) {
+        false
+      }
+
+  /** Required by RN's `NativeEventEmitter`; nothing to do per listener. */
+  @ReactMethod
+  fun addListener(eventName: String) {}
+
+  @ReactMethod
+  fun removeListeners(count: Int) {}
+
+  // -- Enabled/selected events --------------------------------------------------------------
+
+  private val stateObserver = KeyboardStateObserver(reactContext, ::emitKeyboardState)
+
+  private fun emitKeyboardState() {
+    if (!reactApplicationContext.hasActiveReactInstance()) return
+    val map = Arguments.createMap()
+    map.putBoolean("isEnabled", isEnabled())
+    map.putBoolean("isSelected", isSelected())
+    reactApplicationContext
+        .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
+        .emit("onKeyboardStateChanged", map)
+  }
+
+  @ReactMethod
+  fun startKeyboardStateUpdates() {
+    stateObserver.start()
+  }
+
+  @ReactMethod
+  fun stopKeyboardStateUpdates() {
+    stateObserver.stop()
+  }
+
+  // -- Images -------------------------------------------------------------------------------
+
+  @ReactMethod
+  fun persistImage(uri: String, promise: Promise) {
+    try {
+      promise.resolve(KeyboardImages.persist(reactApplicationContext, uri))
+    } catch (e: IOException) {
+      promise.reject("persist_image_failed", e)
+    } catch (e: SecurityException) {
+      promise.reject("persist_image_failed", e)
+    }
+  }
+
+  @ReactMethod
+  fun prunePersistedImages(keepUris: ReadableArray) {
+    val keep = (0 until keepUris.size()).mapNotNull(keepUris::getString).toSet()
+    KeyboardImages.prune(reactApplicationContext, keep)
+  }
+
+  override fun invalidate() {
+    stateObserver.stop()
+    if (sharedStoreDelegate.isInitialized()) sharedStore.release()
+    super.invalidate()
+  }
+
+  // -- Shared storage (host app <-> keyboard) ----------------------------------------------
+
+  private val sharedStoreDelegate = lazy { SharedStore(reactApplicationContext) }
+  private val sharedStore by sharedStoreDelegate
+
+  @ReactMethod
+  fun getSharedItem(key: String, promise: Promise) {
+    promise.resolve(sharedStore.get(key))
+  }
+
+  @ReactMethod
+  fun setSharedItem(key: String, value: String?) {
+    sharedStore.set(key, value)
+  }
+
+  /** Starts `onSharedItemChanged` events for this React context. */
+  @ReactMethod
+  fun watchSharedItems() {
+    sharedStoreDelegate.value
+  }
+
+  // -- Key sound / vibration ---------------------------------------------------------------
+
+  @ReactMethod
+  fun playKeySound(id: String, volume: Double, rate: Double, respectSilent: Boolean) {
+    KeySound.play(reactApplicationContext, id, volume.toFloat(), rate.toFloat(), respectSilent)
+  }
+
+  @ReactMethod
+  fun preloadKeySound(id: String) {
+    KeySound.preload(reactApplicationContext, id)
+  }
+
+  @ReactMethod
+  fun vibrateKey(ms: Int, amplitude: Int, respectSilent: Boolean) {
+    KeySound.vibrate(reactApplicationContext, ms, amplitude, respectSilent)
   }
 }

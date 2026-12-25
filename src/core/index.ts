@@ -46,7 +46,33 @@ export {
   showInputMethodPicker,
   isKeyboardEnabled,
   isKeyboardSelected,
+  onKeyboardStateChange,
+  persistImage,
+  prunePersistedImages,
 } from './settings';
+export type { KeyboardState } from './settings';
+
+export { isKeyboardRuntime } from './native';
+
+export { getSharedItem, setSharedItem, subscribeSharedItem } from './storage';
+
+export type { KeySoundId, KeySoundOptions, VibrateOptions } from './feedback';
+export { playKeySound, preloadKeySound, vibrateKey } from './feedback';
+
+export type { ClipboardHistoryOptions } from './clipboard';
+export {
+  CLIPBOARD_HISTORY_KEY,
+  copySelection,
+  cutSelection,
+  pasteClipboard,
+  getClipboardText,
+  setClipboardHistoryEnabled,
+  undo,
+  redo,
+} from './clipboard';
+
+export type { KeyboardHeight } from './window';
+export { setKeyboardHeight } from './window';
 
 // -- Platform-agnostic pieces (no react-native dependency) — gesture/swipe-typing logic and
 // word prediction. Kept in this same package (not a separate one a consumer would need to

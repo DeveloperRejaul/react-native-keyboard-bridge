@@ -397,7 +397,11 @@ Register it exactly the same way as the single-file version:
 
 ```js showLineNumbers title="index.js"
 import { AppRegistry } from 'react-native';
+import { isKeyboardRuntime } from 'react-native-keyboard-bridge';
+import App from './App';
 import KeyboardApp from './src/keyboard/KeyboardApp';
+import { name as appName } from './app.json';
 
-AppRegistry.registerComponent('KeyboardApp', () => KeyboardApp);
+// The app and the keyboard run in separate JS runtimes, so one name serves both.
+AppRegistry.registerComponent(appName, () => (isKeyboardRuntime() ? KeyboardApp : App));
 ```

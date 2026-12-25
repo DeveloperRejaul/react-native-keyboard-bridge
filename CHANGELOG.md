@@ -7,6 +7,40 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-25
+
+### Added
+
+- `keyboard` config in `app.json`: initial
+  heights, an optional separate component name and extra native packages. See ADR-011.
+- Live shared storage between app and keyboard (`getSharedItem`, `setSharedItem`,
+  `subscribeSharedItem`), `setKeyboardHeight`, `playKeySound`/`preloadKeySound`/`vibrateKey`,
+  `copySelection`/`cutSelection`/`pasteClipboard`/`getClipboardText`, opt-in clipboard history,
+  `undo`/`redo`, `onKeyboardStateChange`, `persistImage`/`prunePersistedImages`.
+- `isKeyboardRuntime`.
+- iOS: `keyboard.ios.appGroup` in `app.json`, and implementations of `hideKeyboard`,
+  `setComposingText`/`finishComposingText`, `performEditorAction` (return) and
+  `isKeyboardEnabled`. `undo`/`redo` remain Android only; see the parity table in `docs/api.md`.
+- Android: Reanimated, Worklets and react-native-svg work in the keyboard when installed.
+
+- Docs: new Configuration, Keyboard services and Upgrading pages; a test keeps `docs/api.md` in step
+  with the exports.
+
+### Changed
+
+- **Breaking:** the keyboard component is now looked up under `app.json`'s `name`, not
+  `"KeyboardApp"`. Register `isKeyboardRuntime() ? KeyboardApp : App` under it, or keep the old
+  name with `"keyboard": { "name": "KeyboardApp" }`. On iOS, re-run `setup-ios`.
+- iOS: re-run `setup-ios` after upgrading; the extension has new source files.
+- iOS: native modules run on the main queue.
+- Android: the library's manifest declares the `VIBRATE` permission.
+
+### Fixed
+
+- `build-keyboard --entry-file <file>` without an output path overwrote the entry file.
+- Android: a keyboard with a fixed height was cut off in landscape (extract mode is now disabled
+  for it).
+
 ## [0.1.1] - 2026-09-28
 
 ### Fixed
@@ -45,6 +79,7 @@ Initial release.
   API reference, and an advanced section covering production project
   structure and user-configurable settings/theming.
 
-[Unreleased]: https://github.com/DeveloperRejaul/react-native-keyboard-bridge/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/DeveloperRejaul/react-native-keyboard-bridge/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/DeveloperRejaul/react-native-keyboard-bridge/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/DeveloperRejaul/react-native-keyboard-bridge/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/DeveloperRejaul/react-native-keyboard-bridge/releases/tag/v0.1.0

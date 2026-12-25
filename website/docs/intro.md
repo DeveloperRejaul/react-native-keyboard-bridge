@@ -54,7 +54,7 @@ yarn add react-native-keyboard-bridge
 ```
 
 That's the only package you install — the JS bridge, gesture/swipe-typing helpers, word
-prediction, the Android native module (autolinked), the iOS native module, and the iOS setup CLI
+prediction, shared storage, clipboard, sounds, the Android native module (autolinked), the iOS native module, and the iOS setup CLI
 all ship together. Continue to [Installation](./installation) for the platform setup steps.
 
 ## See everything the library can do
@@ -70,6 +70,10 @@ context — it builds one real keyboard from nothing, adding a capability at eac
 5. [Native feel](./tutorial/feel-and-polish) — haptics, click sounds, auto-capitalization, and
    editor-aware return keys.
 6. [Let users enable it](./tutorial/settings-screen) — the host-app onboarding screen.
+
+Beyond typing, [Keyboard services](./api/keyboard-services) adds storage shared live between your app
+and the keyboard, clipboard and clipboard history, key sounds, vibration, height control and
+onboarding state.
 
 Once the single-file version feels familiar, [Advanced](./advanced/project-structure) shows how to
 organize all of the above — layouts, gestures, prediction, polish — into a real, multi-file project

@@ -27,9 +27,9 @@ Also start Metro, then, one time only:
    (`NSExtension > NSExtensionAttributes`).
 2. Enable "Allow Full Access" for the keyboard in Settings.
 
-An extension has no network access without both — this is why they're off by default. **Flip
-`RequestsOpenAccess` back to `false` before a release build**; it's a real permission prompt end
-users would otherwise see for no reason.
+An extension has no network access without both — this is why they're off by default. **Before a release build, set
+`RequestsOpenAccess` back to `false` unless your keyboard uses a feature that needs
+[Full Access](./api/configuration#ios-full-access)**; it triggers a real privacy warning.
 
 Release/production builds on both platforms always use a committed bundle — none of this affects
 what ships.

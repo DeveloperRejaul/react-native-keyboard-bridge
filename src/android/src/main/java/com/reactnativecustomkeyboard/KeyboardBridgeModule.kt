@@ -1,8 +1,11 @@
 package com.reactnativecustomkeyboard
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.media.AudioManager
 import android.os.Build
+import android.os.SystemClock
 import android.text.InputType
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
@@ -182,6 +185,124 @@ class KeyboardBridgeModule(
     service.requestHideSelf(0)
   }
 
+  // -- Window height -----------------------------------------------------------------------
+
+  /** See [CustomKeyboardService.setHeights]. */
+  @ReactMethod
+  fun setKeyboardHeights(windowDp: Double, visibleDp: Double) {
+    service.setHeights(windowDp, visibleDp)
+  }
+
+  // -- Clipboard / undo ----------------------------------------------------------------------
+
+  private val clipboard: ClipboardManager
+    get() = reactApplicationContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+
+  private val clipboardHistory by lazy {
+    ClipboardHistory(clipboard, sharedStore) { service.isInputViewShown && !isPasswordInput() }
+  }
+
+  private fun isPasswordInput() = service.currentInputEditorInfo?.isPasswordField() ?: false
+
+  private fun copySelectedText(): Boolean {
+    if (isPasswordInput()) return false
+    val text = service.currentInputConnection?.getSelectedText(0)
+    if (text.isNullOrEmpty()) return false
+    clipboard.setPrimaryClip(ClipData.newPlainText(null, text.toString()))
+    return true
+  }
+
+  @ReactMethod
+  fun copySelection() {
+    copySelectedText()
+  }
+
+  @ReactMethod
+  fun cutSelection() {
+    if (copySelectedText()) service.currentInputConnection?.commitText("", 1)
+  }
+
+  @ReactMethod
+  fun pasteClipboard() {
+    val clip = clipboard.primaryClip?.takeIf { it.itemCount > 0 } ?: return
+    val text = clip.getItemAt(0).coerceToText(reactApplicationContext) ?: return
+    service.currentInputConnection?.commitText(text.toString(), 1)
+  }
+
+  @ReactMethod
+  fun getClipboardText(promise: Promise) {
+    promise.resolve(if (isPasswordInput()) null else clipboard.primaryClip?.plainText())
+  }
+
+  @ReactMethod
+  fun setClipboardHistoryEnabled(enabled: Boolean, storageKey: String, maxItems: Int) {
+    if (enabled) clipboardHistory.enable(storageKey, maxItems) else clipboardHistory.disable()
+  }
+
+  @ReactMethod
+  fun undo() {
+    editorAction(android.R.id.undo, KeyEvent.META_CTRL_ON)
+  }
+
+  @ReactMethod
+  fun redo() {
+    editorAction(android.R.id.redo, KeyEvent.META_CTRL_ON or KeyEvent.META_SHIFT_ON)
+  }
+
+  /** Runs a context-menu action, falling back to Ctrl(+Shift)+Z for editors without it. */
+  private fun editorAction(menuId: Int, fallbackMeta: Int) {
+    val connection = service.currentInputConnection ?: return
+    if (connection.performContextMenuAction(menuId)) return
+    val now = SystemClock.uptimeMillis()
+    for (action in intArrayOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
+      connection.sendKeyEvent(KeyEvent(now, now, action, KeyEvent.KEYCODE_Z, 0, fallbackMeta))
+    }
+  }
+
+  override fun invalidate() {
+    clipboardHistory.disable()
+    if (sharedStoreDelegate.isInitialized()) sharedStore.release()
+    super.invalidate()
+  }
+
+  // -- Shared storage (host app <-> keyboard) ----------------------------------------------
+
+  private val sharedStoreDelegate = lazy { SharedStore(reactApplicationContext) }
+  private val sharedStore by sharedStoreDelegate
+
+  @ReactMethod
+  fun getSharedItem(key: String, promise: Promise) {
+    promise.resolve(sharedStore.get(key))
+  }
+
+  @ReactMethod
+  fun setSharedItem(key: String, value: String?) {
+    sharedStore.set(key, value)
+  }
+
+  /** Starts `onSharedItemChanged` events for this React context. */
+  @ReactMethod
+  fun watchSharedItems() {
+    sharedStoreDelegate.value
+  }
+
+  // -- Key sound / vibration ---------------------------------------------------------------
+
+  @ReactMethod
+  fun playKeySound(id: String, volume: Double, rate: Double, respectSilent: Boolean) {
+    KeySound.play(reactApplicationContext, id, volume.toFloat(), rate.toFloat(), respectSilent)
+  }
+
+  @ReactMethod
+  fun preloadKeySound(id: String) {
+    KeySound.preload(reactApplicationContext, id)
+  }
+
+  @ReactMethod
+  fun vibrateKey(ms: Int, amplitude: Int, respectSilent: Boolean) {
+    KeySound.vibrate(reactApplicationContext, ms, amplitude, respectSilent)
+  }
+
   // -- Editor info (what kind of field this keyboard is currently attached to) -------------
 
   /** Pull-based counterpart to the `onEditorInfoChanged` event, for reading it on demand
@@ -197,12 +318,6 @@ class KeyboardBridgeModule(
     val variation = info.inputType and InputType.TYPE_MASK_VARIATION
     val isTextClass = inputClass == InputType.TYPE_CLASS_TEXT
     val isNumberClass = inputClass == InputType.TYPE_CLASS_NUMBER
-    val isPassword =
-        (isTextClass &&
-            (variation == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
-                variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD ||
-                variation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD)) ||
-            (isNumberClass && variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD)
 
     val map = Arguments.createMap()
     map.putInt("inputType", info.inputType)
@@ -214,7 +329,7 @@ class KeyboardBridgeModule(
     map.putString("hintText", info.hintText?.toString())
     map.putString("label", info.label?.toString())
     map.putString("privateImeOptions", info.privateImeOptions)
-    map.putBoolean("isPassword", isPassword)
+    map.putBoolean("isPassword", info.isPasswordField())
     map.putBoolean("isNumber", isNumberClass)
     map.putBoolean("isPhone", inputClass == InputType.TYPE_CLASS_PHONE)
     map.putBoolean("isDatetime", inputClass == InputType.TYPE_CLASS_DATETIME)

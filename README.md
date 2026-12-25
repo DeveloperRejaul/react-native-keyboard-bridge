@@ -42,10 +42,30 @@ const styles = StyleSheet.create({
 });
 ```
 
-No schema, no config file, no proprietary layout DSL to learn — it's the
+No schema, no proprietary layout DSL to learn — it's the
 React Native you already know. Any language or script works: `commitText`
 takes a plain Unicode string, so Bangla, Arabic, Devanagari, CJK, and
 right-to-left layouts are all first-class, not an afterthought.
+
+## Features
+
+| | Android | iOS |
+|---|---|---|
+| Your keyboard UI in live React Native | ✅ | ✅ |
+| Typing, deleting, composing text, reading around the cursor | ✅ | ✅ |
+| Storage shared live between your app and the keyboard | ✅ | ✅ ¹ ² |
+| Copy, cut, paste, read clipboard | ✅ | ✅ ² |
+| Clipboard history (opt-in) | ✅ | ⚠️ your keyboard's own copies ² |
+| Key sounds with volume and pitch | ✅ | ✅ ² |
+| Vibration | ✅ | ⚠️ one haptic tap ² |
+| Keyboard height control | ✅ | ✅ |
+| "Is my keyboard enabled?" for onboarding | ✅ | ⚠️ best effort |
+| Swipe typing and word prediction helpers | ✅ | ✅ |
+| Undo/redo, moving the selection, editor info, selected state | ✅ | ❌ no Apple API |
+
+¹ Needs an App Group. ² Needs the user to turn on "Allow Full Access" (for storage, only to write
+from the keyboard). Both are covered in
+[Configuration](https://keyboardbridge.github.io/docs/api/configuration).
 
 ## Documentation
 
@@ -54,6 +74,9 @@ right-to-left layouts are all first-class, not an afterthought.
 | [Installation](https://keyboardbridge.github.io/docs/installation) | Android/iOS setup, and wiring up your host app's `App.tsx` |
 | [Tutorial](https://keyboardbridge.github.io/docs/tutorial/basic-keyboard) | 6 steps: a basic keyboard → multi-language → swipe typing → word prediction → feel & polish → a settings screen |
 | [API Reference](https://keyboardbridge.github.io/docs/api/overview) | Every exported function/type, plus the Android/iOS bridge-function parity table |
+| [Configuration](https://keyboardbridge.github.io/docs/api/configuration) | `app.json` options, native libraries in the keyboard, App Groups, Full Access |
+| [Keyboard services](https://keyboardbridge.github.io/docs/api/keyboard-services) | Shared storage, clipboard, sounds, vibration, height, onboarding state, images |
+| [Upgrading](https://keyboardbridge.github.io/docs/upgrading) | Moving from 0.1.x to 0.2.0 |
 | [Advanced](https://keyboardbridge.github.io/docs/advanced/project-structure) | Production project structure, a full multi-file example, user-configurable settings & theming |
 | [Blog](https://keyboardbridge.github.io/blog) | Deep dives on IME/extension architecture, swipe typing, prediction, onboarding, and more |
 
@@ -83,12 +106,16 @@ this one package — see [`docs/adr/ADR-006-single-package-consolidation.md`](do
 ### Android setup
 
 Almost nothing to do:
-1. Write your keyboard component and register it under the fixed name
-   `KeyboardApp`, in your app's `index.js`:
+1. Write your keyboard component and register it under your app's own name in `index.js`:
    ```js
    import { AppRegistry } from 'react-native';
+   import { isKeyboardRuntime } from 'react-native-keyboard-bridge';
+   import App from './App';
    import KeyboardApp from './src/keyboard/KeyboardApp';
-   AppRegistry.registerComponent('KeyboardApp', () => KeyboardApp);
+   import { name as appName } from './app.json';
+
+   // The app and the keyboard run in separate JS runtimes, so one name serves both.
+   AppRegistry.registerComponent(appName, () => (isKeyboardRuntime() ? KeyboardApp : App));
    ```
 2. Add your keyboard's own branding — every app names its own keyboard and
    declares its own language subtypes, so these two small resources are still
@@ -139,6 +166,42 @@ npx react-native-keyboard-bridge build-keyboard
 `build-keyboard` wraps the standard `react-native bundle` CLI — re-run it
 whenever your keyboard component changes.
 
+### Share settings with the keyboard
+
+Your app and your keyboard run in separate JS runtimes, so they share no state. Shared storage
+connects them, and changes reach an open keyboard live:
+
+```tsx
+import { getSharedItem, setSharedItem, subscribeSharedItem } from 'react-native-keyboard-bridge';
+
+// In your app
+setSharedItem('theme', 'dark');
+
+// In the keyboard
+const [theme, setTheme] = useState('light');
+useEffect(() => {
+  getSharedItem('theme').then((value) => value && setTheme(value));
+  return subscribeSharedItem('theme', (value) => setTheme(value ?? 'light'));
+}, []);
+```
+
+### Configuration (optional)
+
+```json
+{
+  "name": "MyApp",
+  "keyboard": {
+    "initialWindowHeight": 500,
+    "initialVisibleHeight": 300,
+    "reactPackages": ["com.example.SomePackage"],
+    "ios": { "appGroup": "group.com.example.myapp" }
+  }
+}
+```
+
+This goes in your `app.json`. Rebuild on Android; on iOS re-run `setup-ios`, then `pod install`. See
+[Configuration](https://keyboardbridge.github.io/docs/api/configuration) for each field.
+
 ### Developing with live reload
 
 Editing your keyboard component doesn't require a rebundle-and-reinstall loop — DEBUG builds
@@ -149,9 +212,9 @@ connect to Metro like any other RN screen (see [ADR-009](docs/adr/ADR-009-dev-me
   configure — this is standard React Native behavior.
 - **iOS**: also start Metro, then, one time only: set `RequestsOpenAccess` to `true` in the
   extension's `Info.plist` (`NSExtension > NSExtensionAttributes`) and enable "Allow Full Access"
-  for the keyboard in Settings — an extension has no network access without both. **Flip
-  `RequestsOpenAccess` back to `false` before a release build**; it's a real permission prompt
-  end users would otherwise see for no reason.
+  for the keyboard in Settings — an extension has no network access without both. **Set it
+  back to `false` before a release build** unless your keyboard uses a feature that needs Full
+  Access; it triggers a real privacy warning.
 
 Release/production builds on both platforms always use a committed bundle — none of this affects
 what ships.
@@ -212,6 +275,8 @@ Known gaps:
 - No XCTest coverage yet for iOS's `RNKeyboardBootstrap`/`KeyboardBridgeModule`
   themselves — see [ADR-008](docs/adr/ADR-008-ios-full-react-native.md)'s
   "Consequences".
+- Key sounds and vibration ran without errors on an emulator and a simulator, but have not been
+  confirmed on physical devices.
 - No real-device memory verification for iOS yet — Simulator doesn't enforce
   Apple's actual extension memory ceiling, so this is the one open risk from
   moving iOS to full React Native. Test on a real device before shipping to

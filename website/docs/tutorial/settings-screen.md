@@ -9,13 +9,16 @@ None of the previous five steps matter if the keyboard never gets turned on. Nei
 iOS lets an app silently register itself as an active input method — this last step builds the
 onboarding screen that guides a user through it, from your app's own UI.
 
-## The four settings functions
+## The settings functions
 
 ```ts showLineNumbers
 function openInputMethodSettings(): void;
 function showInputMethodPicker(): void;
 function isKeyboardEnabled(): Promise<boolean>;
 function isKeyboardSelected(): Promise<boolean>;
+function onKeyboardStateChange(
+  listener: (state: { isEnabled: boolean; isSelected: boolean }) => void,
+): () => void;
 ```
 
 These run from your **host app's** own screen — never from inside the keyboard component itself.
@@ -24,25 +27,27 @@ These run from your **host app's** own screen — never from inside the keyboard
 
 ```tsx showLineNumbers
 import React, { useEffect, useState } from 'react';
-import { View, Text, Button, StyleSheet } from 'react-native';
+import { Platform, View, Text, Button, StyleSheet } from 'react-native';
 import {
   openInputMethodSettings,
   showInputMethodPicker,
   isKeyboardEnabled,
   isKeyboardSelected,
+  onKeyboardStateChange,
 } from 'react-native-keyboard-bridge';
 
 export default function EnableKeyboardScreen() {
   const [enabled, setEnabled] = useState(false);
   const [selected, setSelected] = useState(false);
 
-  async function refresh() {
-    setEnabled(await isKeyboardEnabled());
-    setSelected(await isKeyboardSelected());
-  }
-
   useEffect(() => {
-    refresh();
+    isKeyboardEnabled().then(setEnabled);
+    isKeyboardSelected().then(setSelected);
+    // Moves the screen forward by itself when the user comes back.
+    return onKeyboardStateChange((state) => {
+      setEnabled(state.isEnabled);
+      setSelected(state.isSelected);
+    });
   }, []);
 
   if (selected) {
@@ -58,8 +63,14 @@ export default function EnableKeyboardScreen() {
     return (
       <View style={styles.container}>
         <Text style={styles.title}>Almost there</Text>
-        <Text style={styles.body}>Switch to this keyboard to start using it.</Text>
-        <Button title="Switch keyboard" onPress={() => showInputMethodPicker().then(refresh)} />
+        <Text style={styles.body}>
+          {Platform.OS === 'ios'
+            ? 'In any text field, hold the globe key and choose this keyboard.'
+            : 'Switch to this keyboard to start using it.'}
+        </Text>
+        {Platform.OS === 'android' && (
+          <Button title="Switch keyboard" onPress={showInputMethodPicker} />
+        )}
       </View>
     );
   }
@@ -70,7 +81,7 @@ export default function EnableKeyboardScreen() {
       <Text style={styles.body}>
         Turn this keyboard on in Settings, then come back here.
       </Text>
-      <Button title="Open keyboard settings" onPress={() => openInputMethodSettings().then(refresh)} />
+      <Button title="Open keyboard settings" onPress={openInputMethodSettings} />
     </View>
   );
 }
@@ -90,20 +101,22 @@ keyboard-switcher sheet so they can make it active without leaving the app.
 
 `openInputMethodSettings` still works on iOS, but Apple exposes no deeper deep link than *this
 app's own Settings page* — there's no API to jump straight to General > Keyboard > Keyboards. The
-user still takes that last step themselves. `showInputMethodPicker`, `isKeyboardEnabled`, and
-`isKeyboardSelected` have no iOS equivalent at all — no API lets a containing app query or drive
-picker state — so they resolve a safe default (`false`/no-op) instead of throwing. Concretely: the
-same `EnableKeyboardScreen` above naturally degrades to just the "Open keyboard settings" button on
-iOS, since `enabled`/`selected` never become `true` there. Add a short caption for iOS explaining
-the manual path: *"then go to General > Keyboard > Keyboards > [Your App] and turn on Allow Full
-Access if prompted."*
+user still takes that last step themselves. Add a short caption for iOS explaining the path:
+*"then go to General > Keyboard > Keyboards > Add New Keyboard and choose [Your App]."*
+
+`isKeyboardEnabled` works on iOS, and `onKeyboardStateChange` re-checks it when your app returns to
+the foreground, so the screen above moves to "Almost there". Apple has no API for the last state:
+`isKeyboardSelected` is always `false` and `showInputMethodPicker` does nothing there. The enabled
+check relies on an undocumented system list and falls back to `false`, so always let users skip this
+screen.
 
 ## You've now used the whole library
 
 Text editing (`commitText`, `deleteSurroundingText`), gesture matching (`keysAlongPath`,
 `computeGeometry`), word prediction (`WordPredictor`, `StaticDictionaryPredictor`), native feel
 (`performHapticFeedback`, `playClickSound`, `getCursorCapsMode`, `performEditorAction`), and the
-settings functions that get a real user to actually use it. See the
+settings functions that get a real user to actually use it. Next, add shared settings, clipboard and
+key sounds with [Keyboard services](../api/keyboard-services). See the
 [full API reference](../api/overview) for everything not covered in this walkthrough — including
-the Android-only functions (`setSelection`, composing-text, batch-edit) that are safe no-ops on
+the Android-only functions (`setSelection`, batch-edit, `undo`/`redo`) that are safe no-ops on
 iOS but real capabilities on Android if your keyboard needs them.

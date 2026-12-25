@@ -40,6 +40,7 @@ const APP_EXAMPLE = `import { useEffect, useState } from 'react';
 import { Button, SafeAreaView, Text, TextInput, View } from 'react-native';
 import {
   isKeyboardEnabled,
+  onKeyboardStateChange,
   openInputMethodSettings,
   showInputMethodPicker,
 } from 'react-native-keyboard-bridge';
@@ -50,6 +51,7 @@ export default function App() {
 
   useEffect(() => {
     isKeyboardEnabled().then(setEnabled);
+    return onKeyboardStateChange((state) => setEnabled(state.isEnabled));
   }, []);
 
   return (
@@ -58,13 +60,7 @@ export default function App() {
         {enabled ? 'Switch to "My Keyboard" below.' : 'Enable "My Keyboard" below.'}
       </Text>
       <View style={{ flexDirection: 'row', marginVertical: 12 }}>
-        <Button
-          title="Enable keyboard"
-          onPress={() => {
-            openInputMethodSettings();
-            isKeyboardEnabled().then(setEnabled);
-          }}
-        />
+        <Button title="Enable keyboard" onPress={openInputMethodSettings} />
         <Button title="Switch keyboard" onPress={showInputMethodPicker} />
       </View>
       <TextInput
@@ -79,12 +75,13 @@ export default function App() {
 }`;
 
 const INDEX_EXAMPLE = `import { AppRegistry } from 'react-native';
+import { isKeyboardRuntime } from 'react-native-keyboard-bridge';
 import App from './App';
 import KeyboardApp from './src/keyboard/KeyboardApp';
 import { name as appName } from './app.json';
 
-AppRegistry.registerComponent(appName, () => App);
-AppRegistry.registerComponent('KeyboardApp', () => KeyboardApp);`;
+// The app and the keyboard run in separate JS runtimes, so one name serves both.
+AppRegistry.registerComponent(appName, () => (isKeyboardRuntime() ? KeyboardApp : App));`;
 
 const CODE_TABS = [
   {id: 'keyboard', filename: 'KeyboardApp.tsx', code: EXAMPLE, lang: 'tsx'},
@@ -110,11 +107,15 @@ const STEPS = [
   {
     number: '02',
     title: 'Write your keyboard',
-    description: 'Register a plain component under the fixed name KeyboardApp.',
+    description: "Register a plain component under your app's own name.",
     code: `import { AppRegistry } from 'react-native';
+import { isKeyboardRuntime } from 'react-native-keyboard-bridge';
+import App from './App';
 import KeyboardApp from './src/keyboard/KeyboardApp';
+import { name as appName } from './app.json';
 
-AppRegistry.registerComponent('KeyboardApp', () => KeyboardApp);`,
+// The app and the keyboard run in separate JS runtimes, so one name serves both.
+AppRegistry.registerComponent(appName, () => (isKeyboardRuntime() ? KeyboardApp : App));`,
     lang: 'js',
   },
   {
@@ -122,6 +123,7 @@ AppRegistry.registerComponent('KeyboardApp', () => KeyboardApp);`,
     title: 'Wire up iOS',
     description: 'Apple requires a distinct App Extension target — one CLI command scaffolds it.',
     code: `npx react-native-keyboard-bridge setup-ios
+cd ios && bundle exec pod install && cd ..
 npx react-native-keyboard-bridge build-keyboard`,
     lang: 'bash',
   },
@@ -283,7 +285,7 @@ const WHY_IT_MATTERS = [
   },
   {
     title: 'One JS bundle, two hosts',
-    description: 'The same registered "KeyboardApp" component is requested by ReactHost on Android and RCTRootViewFactory on iOS.',
+    description: 'The same registered keyboard component is requested by ReactHost on Android and RCTRootViewFactory on iOS.',
   },
   {
     title: 'Autolinked where possible',

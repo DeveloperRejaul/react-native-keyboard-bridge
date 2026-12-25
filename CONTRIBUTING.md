@@ -76,7 +76,8 @@ npx react-native start
   RequestsOpenAccess` to `true` in the extension's `Info.plist`, then enable "Allow Full Access"
   for the keyboard in Settings once it's installed (extensions have no network access without
   both). Flip `RequestsOpenAccess` back to `false` before a release build — it's a real,
-  user-visible permission request with no reason to ship if nothing else needs network access.
+  user-visible permission request with no reason to ship unless the keyboard uses the clipboard, key
+  sounds, vibration or writes shared storage.
 
 ## Making changes
 

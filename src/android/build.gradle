@@ -1,5 +1,18 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
 apply plugin: "com.android.library"
 apply plugin: "org.jetbrains.kotlin.android"
+
+// The app's own app.json is the single source of keyboard config, shared with its index.js:
+//   "keyboard": { "name", "initialWindowHeight", "initialVisibleHeight", "reactPackages" }
+// All optional. See docs/api.md "Keyboard configuration (app.json)".
+def appJson = providers.fileContents(rootProject.layout.projectDirectory.file("../app.json")).asText.getOrNull()
+def appConfig = appJson ? new JsonSlurper().parseText(appJson) : [:]
+def keyboardConfig = appConfig.keyboard ?: [:]
+// Same component name as the app unless it sets a separate one; index.js picks by runtime.
+def keyboardName = keyboardConfig.name ?: appConfig.name ?: "KeyboardApp"
+def keyboardPackages = (keyboardConfig.reactPackages ?: []).join(",")
 
 android {
     namespace "com.reactnativecustomkeyboard"
@@ -8,6 +21,11 @@ android {
     defaultConfig {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
+        consumerProguardFiles "consumer-rules.pro"
+        buildConfigField "String", "KEYBOARD_NAME", JsonOutput.toJson(keyboardName)
+        buildConfigField "int", "INITIAL_WINDOW_HEIGHT_DP", "${(keyboardConfig.initialWindowHeight ?: 0) as int}"
+        buildConfigField "int", "INITIAL_VISIBLE_HEIGHT_DP", "${(keyboardConfig.initialVisibleHeight ?: 0) as int}"
+        buildConfigField "String", "KEYBOARD_REACT_PACKAGES", JsonOutput.toJson(keyboardPackages)
     }
 
     compileOptions {

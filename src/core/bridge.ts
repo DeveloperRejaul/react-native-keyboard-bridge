@@ -170,8 +170,8 @@ export function sendKeyEvent(keyCode: number): void {
  * Triggers the current text field's IME action, e.g. `performEditorAction(EditorActions.SEARCH)`
  * to submit a search box the same way the system keyboard's "search" key does.
  *
- * Android only — iOS exposes no generic "perform editor action" API to keyboard extensions; the
- * iOS native module's `performEditorAction` is a silent no-op on iOS.
+ * Android + iOS (approximated) — iOS types a return, which fires the field's own return action;
+ * `actionCode` is ignored.
  */
 export function performEditorAction(actionCode: number): void {
   native?.performEditorAction(actionCode);
@@ -197,9 +197,7 @@ export function getCursorCapsMode(reqModes: number = CapsModeRequest.SENTENCES):
  * composing text. Call `finishComposingText` (or `commitText`, which implicitly finishes it)
  * once the user accepts it.
  *
- * Android only — iOS's `UITextDocumentProxy` exposes no marked/composing-text API to keyboard
- * extensions (only the host app's own `UITextInput` has one); the iOS native module's
- * `setComposingText` is a silent no-op on iOS. */
+ * Android + iOS — `UITextDocumentProxy.setMarkedText`. */
 export function setComposingText(text: string, newCursorPosition: number = 1): void {
   native?.setComposingText(text, newCursorPosition);
 }
@@ -215,8 +213,7 @@ export function setComposingRegion(start: number, end: number): void {
 
 /** Commits the current composing text as-is (removing its underline) without changing it.
  *
- * Android only — see `setComposingText`; the iOS native module's `finishComposingText` is a silent
- * no-op on iOS. */
+ * Android + iOS — `UITextDocumentProxy.unmarkText`. */
 export function finishComposingText(): void {
   native?.finishComposingText();
 }
@@ -261,9 +258,7 @@ export function switchToNextInputMethod(): void {
 
 /** For a "hide keyboard" key: dismisses this keyboard, same as the system back action.
  *
- * Android only — iOS gives third-party keyboard extensions no API to dismiss themselves (only
- * the globe key/switching to another keyboard, or the user manually); the iOS native module's
- * `hideKeyboard` is a silent no-op on iOS. */
+ * Android + iOS — `UIInputViewController.dismissKeyboard()`. */
 export function hideKeyboard(): void {
   native?.hideKeyboard();
 }

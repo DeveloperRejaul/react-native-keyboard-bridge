@@ -84,13 +84,16 @@ character is exactly what a hardware Return key does from the text field's point
 
 ```js showLineNumbers title="index.js"
 import { AppRegistry } from 'react-native';
+import { isKeyboardRuntime } from 'react-native-keyboard-bridge';
+import App from './App';
 import KeyboardApp from './src/keyboard/KeyboardApp';
+import { name as appName } from './app.json';
 
-AppRegistry.registerComponent('KeyboardApp', () => KeyboardApp);
+AppRegistry.registerComponent(appName, () => (isKeyboardRuntime() ? KeyboardApp : App));
 ```
 
-The name `KeyboardApp` is fixed — both native modules request a surface with exactly this
-component name. Run `npx react-native-keyboard-bridge setup-ios` once for the iOS App Extension
+The app and the keyboard run in separate JS runtimes, so one name serves both.
+Run `npx react-native-keyboard-bridge setup-ios` once for the iOS App Extension
 target, and Android needs no extra wiring at all.
 
 That's a fully working keyboard in under 60 lines. From here, the [full tutorial](https://developerrejaul.github.io/react-native-keyboard-bridge/docs/tutorial/basic-keyboard)

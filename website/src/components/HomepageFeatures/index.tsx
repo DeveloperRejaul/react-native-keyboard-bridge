@@ -45,11 +45,11 @@ const FeatureList: FeatureItem[] = [
   },
   {
     Icon: SwipeIcon,
-    title: 'Gestures & prediction, built in',
+    title: 'Everything a keyboard needs',
     description: (
       <>
-        Swipe-typing key-path matching and a pluggable word-prediction interface ship in the same
-        package — bring your own dictionary or frequency model.
+        Swipe typing, word prediction, storage shared live with your app, clipboard history, key
+        sounds and vibration ship in the same package.
       </>
     ),
   },

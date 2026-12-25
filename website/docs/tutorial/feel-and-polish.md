@@ -52,6 +52,25 @@ iOS has exactly one system click sound regardless of which named effect you pass
 argument is accepted but ignored there); Android maps each name to the matching
 `AudioManager.FX_KEYPRESS_*` constant.
 
+## Your own sounds and vibration strength
+
+To let users choose a sound, its volume or the vibration strength, use `playKeySound` and
+`vibrateKey` instead of the two system calls above:
+
+```tsx showLineNumbers
+import { playKeySound, preloadKeySound, vibrateKey } from 'react-native-keyboard-bridge';
+
+useEffect(() => preloadKeySound('soft'), []); // so the first key press is audible
+
+function feedback() {
+  playKeySound('soft', { volume: 0.5 });
+  vibrateKey(12, { amplitude: 80 });
+}
+```
+
+Both stay quiet on silent mode by default. On iOS they need Full Access. All options are in
+[Keyboard services](../api/keyboard-services#key-sounds).
+
 ## Auto-capitalize like the system keyboard
 
 ```ts showLineNumbers
@@ -112,9 +131,8 @@ useEffect(() => {
 ```
 
 A search box sets `IME_ACTION_SEARCH`; a single-line form field often sets `IME_ACTION_NEXT`. This
-is Android-only — there's no generic "editor info"/"perform action" API on iOS, so
-`getCurrentEditorInfo`/`performEditorAction` resolve safe defaults there instead of throwing, and
-the return key simply always inserts a newline on iOS.
+detection is Android-only: on iOS `getCurrentEditorInfo` resolves `null`, so the key keeps its default
+label. `performEditorAction` on iOS types a return, which triggers the field's own action.
 
 **Next:** [Let users enable it](./settings-screen) — the host-app screen that turns this keyboard
 on.

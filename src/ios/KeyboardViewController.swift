@@ -13,6 +13,7 @@ final class KeyboardViewController: UIInputViewController, UIInputViewAudioFeedb
     private var bootstrap: RNKeyboardBootstrap?
     private var renderedView: UIView?
     private var nextKeyboardButton: UIButton?
+    private var heightConstraint: NSLayoutConstraint?
 
     /// Required by `UIInputViewAudioFeedback` for `UIDevice.playInputClick()` to actually make a
     /// sound — Apple's own custom-keyboard guidance conforms the input view controller itself to
@@ -34,10 +35,22 @@ final class KeyboardViewController: UIInputViewController, UIInputViewAudioFeedb
     /// predates this file's ADR-008 rewrite, see ADR-005's "Consequences"). 216pt matches Apple's
     /// own system-keyboard-template default.
     private func setUpKeyboardHeight() {
-        let heightConstraint = view.heightAnchor.constraint(equalToConstant: 216)
-        heightConstraint.priority = .required
-        heightConstraint.isActive = true
+        heightConstraint = view.heightAnchor.constraint(equalToConstant: 216)
+        heightConstraint?.priority = .required
+        heightConstraint?.isActive = true
     }
+
+    /// Resizes the keyboard so the rendered component gets exactly `contentHeight`.
+    func setHeight(_ contentHeight: CGFloat) {
+        guard contentHeight > 0 else { return }
+        heightConstraint?.constant = contentHeight + topInset + Self.edgeInset
+    }
+
+    private static let edgeInset: CGFloat = 4
+
+    /// Reserves a top strip for the next-keyboard globe button when present, so it doesn't
+    /// overlap the component's own first row of keys.
+    private var topInset: CGFloat { nextKeyboardButton != nil ? 34 : Self.edgeInset }
 
     private func loadKeyboardApp() {
         let bootstrap = RNKeyboardBootstrap()
@@ -45,9 +58,6 @@ final class KeyboardViewController: UIInputViewController, UIInputViewAudioFeedb
         let rendered = bootstrap.makeKeyboardView()
         view.addSubview(rendered)
         rendered.translatesAutoresizingMaskIntoConstraints = false
-        // Reserves a top strip for the next-keyboard globe button when present, so it doesn't
-        // overlap the component's own first row of keys.
-        let topInset: CGFloat = nextKeyboardButton != nil ? 34 : 4
         NSLayoutConstraint.activate([
             rendered.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 4),
             rendered.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -4),

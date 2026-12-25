@@ -7,6 +7,11 @@ authors: [rejaul]
 tags: [ux, react-native, keyboard]
 ---
 
+:::note Updated for 0.2.0
+`isKeyboardEnabled` now works on iOS, and `onKeyboardStateChange` updates the screen without polling.
+See the [current tutorial](https://keyboardbridge.github.io/docs/tutorial/settings-screen).
+:::
+
 Shipping a keyboard is only half the job — a user still has to find Settings, enable it, and
 select it before it ever appears. Neither Android nor iOS lets an app skip that flow, so the best
 you can do is make it as short as possible from your own app's screen.

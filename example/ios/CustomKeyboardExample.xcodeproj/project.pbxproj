@@ -8,28 +8,34 @@
 
 /* Begin PBXBuildFile section */
 		0C80B921A6F3F58F76C31292 /* libPods-CustomKeyboardExample.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 5DCACB8F33CDC322A6C60F78 /* libPods-CustomKeyboardExample.a */; };
+		1362F747E35732D6FB5C4726 /* KeyboardSettingsModule.m in Sources */ = {isa = PBXBuildFile; fileRef = 95952B394E13C2F68E9CDD75 /* KeyboardSettingsModule.m */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
-		17DA31819F7DF7CD9BCDD8EE /* KeyboardSettingsModule.m in Sources */ = {isa = PBXBuildFile; fileRef = 08680896D97F64D000D6C329 /* KeyboardSettingsModule.m */; };
+		18B6B2311B01DD01D4D1BA30 /* SharedServicesModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = B76D2512F221DC980BF08BB1 /* SharedServicesModule.swift */; };
+		19879FD0D743654F6814C565 /* KeyboardBridgeModule.m in Sources */ = {isa = PBXBuildFile; fileRef = B3F354C2DB5119F0758318B2 /* KeyboardBridgeModule.m */; };
 		1A8ECD2226129035A616B1AE /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
-		2E9BBA3E890AED8E4241873B /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8337F82F151325175DF9163B /* KeyboardViewController.swift */; };
-		43AC3E441D7C9D7B73067B48 /* KeyboardBridgeModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 265A977B9847318A4BEA9E70 /* KeyboardBridgeModule.swift */; };
-		723F854689B3CCDB7E3F0486 /* libPods-CustomKeyboardExtension.a in Frameworks */ = {isa = PBXBuildFile; fileRef = AD30DB1F2E14B03E291B9959 /* libPods-CustomKeyboardExtension.a */; };
-		733215097E5BAF37BCD8C78E /* RNKeyboardBootstrap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F8690AF7B0AD880D0640753 /* RNKeyboardBootstrap.swift */; };
+		1B89DF25E0E372923A7BCFBF /* SharedServicesModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = B76D2512F221DC980BF08BB1 /* SharedServicesModule.swift */; };
+		1CACDB08FE0F35D9FE393D62 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E8CBED1D6A9C096A4A8EE901 /* Foundation.framework */; };
+		2CF7DE389C1CC160438CA17C /* RNKeyboardBootstrap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B774A5EC20C34A9B9A375B6 /* RNKeyboardBootstrap.swift */; };
+		3C0DF1CB23EB6EC39E6637AC /* KeyboardBridgeModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA8B75A3E5EB7BBFF6B5AC23 /* KeyboardBridgeModule.swift */; };
+		43018821E6D3B1F23C83CA08 /* CustomKeyboardExtension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 15795E55FEBB15B20A29E73D /* CustomKeyboardExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		49375BE1D864398123B3C18B /* KeyboardSettingsModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AE0CEB9128466B75796B7FA /* KeyboardSettingsModule.swift */; };
+		6E11C00B64E258D4E420C8AF /* libPods-CustomKeyboardExtension.a in Frameworks */ = {isa = PBXBuildFile; fileRef = AD30DB1F2E14B03E291B9959 /* libPods-CustomKeyboardExtension.a */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
+		769806524ACB7E98ED2ABDB0 /* main.jsbundle in Resources */ = {isa = PBXBuildFile; fileRef = 15166A6D7C878BDB909BCCFA /* main.jsbundle */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
-		96AF7C44AF2219A51791387D /* KeyboardBridgeModule.m in Sources */ = {isa = PBXBuildFile; fileRef = 6AF6ECAAFAB1B56C76AAC756 /* KeyboardBridgeModule.m */; };
-		D3360597EFB12E311EA18042 /* KeyboardSettingsModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71BA083EA4540D3CAC90381B /* KeyboardSettingsModule.swift */; };
-		DCFE174A1A583DB11FFF2129 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CAC7152A2D925ED9C33FCC9F /* Foundation.framework */; };
-		E0817C7E5073F985BD7E3242 /* main.jsbundle in Resources */ = {isa = PBXBuildFile; fileRef = 2DB3DADC5F18E525B99EE730 /* main.jsbundle */; };
-		F18186D29A9CB419117703BB /* CustomKeyboardExtension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 22F81CFB9FFEAE2A9B61189F /* CustomKeyboardExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		9AE279CA2E4C330B2FB974A3 /* KeySound.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E95204F4BE243D334EA64EE /* KeySound.swift */; };
+		9F09E6238A7D0827DCDAFD80 /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB3C0569B90608B6A70C774D /* SharedStore.swift */; };
+		A25574470A5F50BDA56BD72C /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB3C0569B90608B6A70C774D /* SharedStore.swift */; };
+		B5B05A4FF4F04B563A1B6B28 /* KeySound.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E95204F4BE243D334EA64EE /* KeySound.swift */; };
+		BE2DC2242325E52AC66AF4BA /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 591C5096819B10E2B21500A6 /* KeyboardViewController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		1D1EC7B2325C2720E6E39439 /* PBXContainerItemProxy */ = {
+		21C9E223F13CEFE2F89D1BC2 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 83CBB9F71A601CBA00E9B192 /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = A56E8307C3D699B702825592;
+			remoteGlobalIDString = D23DBC2B4C7A60E1DEF84786;
 			remoteInfo = CustomKeyboardExtension;
 		};
 /* End PBXContainerItemProxy section */
@@ -41,7 +47,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				F18186D29A9CB419117703BB /* CustomKeyboardExtension.appex in Embed App Extensions */,
+				43018821E6D3B1F23C83CA08 /* CustomKeyboardExtension.appex in Embed App Extensions */,
 			);
 			name = "Embed App Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -49,18 +55,20 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		08680896D97F64D000D6C329 /* KeyboardSettingsModule.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = KeyboardSettingsModule.m; sourceTree = "<group>"; };
 		0B180C033293A214F3A10138 /* CustomKeyboardExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CustomKeyboardExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07F961A680F5B00A75B9A /* CustomKeyboardExample.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CustomKeyboardExample.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = CustomKeyboardExample/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = CustomKeyboardExample/Info.plist; sourceTree = "<group>"; };
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = CustomKeyboardExample/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		13F4B6294734E64F3509CA77 /* KeyboardApp.compiled.js */ = {isa = PBXFileReference; includeInIndex = 1; path = KeyboardApp.compiled.js; sourceTree = "<group>"; };
+		15166A6D7C878BDB909BCCFA /* main.jsbundle */ = {isa = PBXFileReference; includeInIndex = 1; path = main.jsbundle; sourceTree = "<group>"; };
+		15795E55FEBB15B20A29E73D /* CustomKeyboardExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CustomKeyboardExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		198DDA2C3B98AB7F9948FD7E /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		1AE0CEB9128466B75796B7FA /* KeyboardSettingsModule.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = KeyboardSettingsModule.swift; sourceTree = "<group>"; };
 		22F81CFB9FFEAE2A9B61189F /* CustomKeyboardExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CustomKeyboardExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		265A977B9847318A4BEA9E70 /* KeyboardBridgeModule.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = KeyboardBridgeModule.swift; sourceTree = "<group>"; };
 		272B178090B5659B5F43EBE5 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		2999F8E8BDD0A8A53862F1D6 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		2B774A5EC20C34A9B9A375B6 /* RNKeyboardBootstrap.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RNKeyboardBootstrap.swift; sourceTree = "<group>"; };
 		2D95E9097C45FE94DA7C5869 /* KeyboardApp.compiled.js */ = {isa = PBXFileReference; includeInIndex = 1; path = KeyboardApp.compiled.js; sourceTree = "<group>"; };
 		2DB3DADC5F18E525B99EE730 /* main.jsbundle */ = {isa = PBXFileReference; includeInIndex = 1; path = main.jsbundle; sourceTree = "<group>"; };
 		2EB79C1E8EDACB1458275A0E /* main.jsbundle */ = {isa = PBXFileReference; includeInIndex = 1; path = main.jsbundle; sourceTree = "<group>"; };
@@ -69,31 +77,37 @@
 		3EA0554AFB79A11773EE1D68 /* CustomKeyboardExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CustomKeyboardExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		42D809A4FBAC1FB281010CA5 /* KeyboardApp.compiled.js */ = {isa = PBXFileReference; includeInIndex = 1; path = KeyboardApp.compiled.js; sourceTree = "<group>"; };
 		49600C55FC0E931DD5338073 /* main.jsbundle */ = {isa = PBXFileReference; includeInIndex = 1; path = main.jsbundle; sourceTree = "<group>"; };
+		56B9D1DB9964C0E330755059 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		5709B34CF0A7D63546082F79 /* Pods-CustomKeyboardExample.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-CustomKeyboardExample.release.xcconfig"; path = "Target Support Files/Pods-CustomKeyboardExample/Pods-CustomKeyboardExample.release.xcconfig"; sourceTree = "<group>"; };
 		5737BFD8E4508B586F708D57 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		58B01DAC7FD1A7BA34ACD09D /* FullRNKeyboardBootstrap.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FullRNKeyboardBootstrap.swift; sourceTree = "<group>"; };
+		591C5096819B10E2B21500A6 /* KeyboardViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = KeyboardViewController.swift; sourceTree = "<group>"; };
 		5DCACB8F33CDC322A6C60F78 /* libPods-CustomKeyboardExample.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-CustomKeyboardExample.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		5DDF1B48CBCB510CD6D003C9 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		61960C99649604BEF61C55F2 /* Pods-CustomKeyboardExtension.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-CustomKeyboardExtension.release.xcconfig"; path = "Target Support Files/Pods-CustomKeyboardExtension/Pods-CustomKeyboardExtension.release.xcconfig"; sourceTree = "<group>"; };
-		6AF6ECAAFAB1B56C76AAC756 /* KeyboardBridgeModule.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = KeyboardBridgeModule.m; sourceTree = "<group>"; };
-		6F8690AF7B0AD880D0640753 /* RNKeyboardBootstrap.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RNKeyboardBootstrap.swift; sourceTree = "<group>"; };
-		71BA083EA4540D3CAC90381B /* KeyboardSettingsModule.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = KeyboardSettingsModule.swift; sourceTree = "<group>"; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = CustomKeyboardExample/AppDelegate.swift; sourceTree = "<group>"; };
 		79D5159BC96C112ECFDABD30 /* CustomKeyboardExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CustomKeyboardExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		7D334CF610A654575318C1D6 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = CustomKeyboardExample/LaunchScreen.storyboard; sourceTree = "<group>"; };
-		8337F82F151325175DF9163B /* KeyboardViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = KeyboardViewController.swift; sourceTree = "<group>"; };
+		8C9CFF9E61CC1BB890018C19 /* SharedServicesMethods.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = SharedServicesMethods.h; sourceTree = "<group>"; };
+		95952B394E13C2F68E9CDD75 /* KeyboardSettingsModule.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = KeyboardSettingsModule.m; sourceTree = "<group>"; };
+		9E95204F4BE243D334EA64EE /* KeySound.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = KeySound.swift; sourceTree = "<group>"; };
 		A0C60A2E6BFC54817CBD5E73 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A19524A3C32988E618430DE7 /* CustomKeyboardExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CustomKeyboardExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		A54FA6446EEE9F92883D2623 /* KeyboardApp.compiled.js */ = {isa = PBXFileReference; includeInIndex = 1; path = KeyboardApp.compiled.js; sourceTree = "<group>"; };
 		AD30DB1F2E14B03E291B9959 /* libPods-CustomKeyboardExtension.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-CustomKeyboardExtension.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		AD398ABEB6CBFFB859BE189D /* Pods-CustomKeyboardExtension.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-CustomKeyboardExtension.debug.xcconfig"; path = "Target Support Files/Pods-CustomKeyboardExtension/Pods-CustomKeyboardExtension.debug.xcconfig"; sourceTree = "<group>"; };
+		B3F354C2DB5119F0758318B2 /* KeyboardBridgeModule.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = KeyboardBridgeModule.m; sourceTree = "<group>"; };
+		B76D2512F221DC980BF08BB1 /* SharedServicesModule.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SharedServicesModule.swift; sourceTree = "<group>"; };
 		B8F09FB94B625C614354B84D /* KeyboardApp.compiled.js */ = {isa = PBXFileReference; includeInIndex = 1; path = KeyboardApp.compiled.js; sourceTree = "<group>"; };
 		B96C428B605D66AF13961065 /* KeyboardApp.compiled.js */ = {isa = PBXFileReference; includeInIndex = 1; path = KeyboardApp.compiled.js; sourceTree = "<group>"; };
 		BE52EE1371ABA2E24A834197 /* CustomKeyboardExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CustomKeyboardExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		CAC7152A2D925ED9C33FCC9F /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS14.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		D27890CF714A3C42D23E1E08 /* CustomKeyboardExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CustomKeyboardExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		D88492028BA026F5DFA9AA3E /* CustomKeyboardExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CustomKeyboardExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		E8CBED1D6A9C096A4A8EE901 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		EA8B75A3E5EB7BBFF6B5AC23 /* KeyboardBridgeModule.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = KeyboardBridgeModule.swift; sourceTree = "<group>"; };
+		EB3C0569B90608B6A70C774D /* SharedStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SharedStore.swift; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		F4A7E52BFBDCDF8A9DA6CF3A /* CustomKeyboardExtensionTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CustomKeyboardExtensionTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F6533E99B53876C91DDB0EE7 /* CustomKeyboardExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CustomKeyboardExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -109,12 +123,12 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		896A72A22013CBCBB5C6432D /* Frameworks */ = {
+		98C638035DC286076D46E110 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				DCFE174A1A583DB11FFF2129 /* Foundation.framework in Frameworks */,
-				723F854689B3CCDB7E3F0486 /* libPods-CustomKeyboardExtension.a in Frameworks */,
+				1CACDB08FE0F35D9FE393D62 /* Foundation.framework in Frameworks */,
+				6E11C00B64E258D4E420C8AF /* libPods-CustomKeyboardExtension.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -131,6 +145,24 @@
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
 			);
 			name = CustomKeyboardExample;
+			sourceTree = "<group>";
+		};
+		1CC91907274A53281B2AA893 /* CustomKeyboardExtension */ = {
+			isa = PBXGroup;
+			children = (
+				591C5096819B10E2B21500A6 /* KeyboardViewController.swift */,
+				2B774A5EC20C34A9B9A375B6 /* RNKeyboardBootstrap.swift */,
+				EA8B75A3E5EB7BBFF6B5AC23 /* KeyboardBridgeModule.swift */,
+				B3F354C2DB5119F0758318B2 /* KeyboardBridgeModule.m */,
+				B76D2512F221DC980BF08BB1 /* SharedServicesModule.swift */,
+				EB3C0569B90608B6A70C774D /* SharedStore.swift */,
+				9E95204F4BE243D334EA64EE /* KeySound.swift */,
+				8C9CFF9E61CC1BB890018C19 /* SharedServicesMethods.h */,
+				1AE0CEB9128466B75796B7FA /* KeyboardSettingsModule.swift */,
+				95952B394E13C2F68E9CDD75 /* KeyboardSettingsModule.m */,
+			);
+			name = CustomKeyboardExtension;
+			path = ../../src/ios;
 			sourceTree = "<group>";
 		};
 		2D16E6871FA4F8E400B85C8A /* Frameworks */ = {
@@ -174,20 +206,6 @@
 			path = CustomKeyboardExtension;
 			sourceTree = "<group>";
 		};
-		7D790A85C4643015AD8B9A61 /* CustomKeyboardExtension */ = {
-			isa = PBXGroup;
-			children = (
-				8337F82F151325175DF9163B /* KeyboardViewController.swift */,
-				6F8690AF7B0AD880D0640753 /* RNKeyboardBootstrap.swift */,
-				265A977B9847318A4BEA9E70 /* KeyboardBridgeModule.swift */,
-				6AF6ECAAFAB1B56C76AAC756 /* KeyboardBridgeModule.m */,
-				71BA083EA4540D3CAC90381B /* KeyboardSettingsModule.swift */,
-				08680896D97F64D000D6C329 /* KeyboardSettingsModule.m */,
-			);
-			name = CustomKeyboardExtension;
-			path = ../../src/ios;
-			sourceTree = "<group>";
-		};
 		832341AE1AAA6A7D00B99B32 /* Libraries */ = {
 			isa = PBXGroup;
 			children = (
@@ -210,8 +228,9 @@
 				633822464FA2EA5DD6B1C219 /* CustomKeyboardExtensionApp */,
 				D74C736AB4C66689AC6AC6F4 /* CustomKeyboardExtensionApp */,
 				968B3E600FE1E9A7F92EA50D /* CustomKeyboardExtensionApp */,
-				7D790A85C4643015AD8B9A61 /* CustomKeyboardExtension */,
 				EAEBF32138EBB7EF2C6B2620 /* CustomKeyboardExtensionApp */,
+				1CC91907274A53281B2AA893 /* CustomKeyboardExtension */,
+				B0837D747AD7F265182737F0 /* CustomKeyboardExtensionApp */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -232,6 +251,7 @@
 				BE52EE1371ABA2E24A834197 /* CustomKeyboardExtension.appex */,
 				0B180C033293A214F3A10138 /* CustomKeyboardExtension.appex */,
 				22F81CFB9FFEAE2A9B61189F /* CustomKeyboardExtension.appex */,
+				15795E55FEBB15B20A29E73D /* CustomKeyboardExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -253,6 +273,16 @@
 				13F4B6294734E64F3509CA77 /* KeyboardApp.compiled.js */,
 				58B01DAC7FD1A7BA34ACD09D /* FullRNKeyboardBootstrap.swift */,
 				49600C55FC0E931DD5338073 /* main.jsbundle */,
+			);
+			name = CustomKeyboardExtensionApp;
+			path = CustomKeyboardExtension;
+			sourceTree = "<group>";
+		};
+		B0837D747AD7F265182737F0 /* CustomKeyboardExtensionApp */ = {
+			isa = PBXGroup;
+			children = (
+				56B9D1DB9964C0E330755059 /* Info.plist */,
+				15166A6D7C878BDB909BCCFA /* main.jsbundle */,
 			);
 			name = CustomKeyboardExtensionApp;
 			path = CustomKeyboardExtension;
@@ -294,6 +324,7 @@
 			children = (
 				2999F8E8BDD0A8A53862F1D6 /* Foundation.framework */,
 				CAC7152A2D925ED9C33FCC9F /* Foundation.framework */,
+				E8CBED1D6A9C096A4A8EE901 /* Foundation.framework */,
 			);
 			name = iOS;
 			sourceTree = "<group>";
@@ -327,22 +358,22 @@
 			buildRules = (
 			);
 			dependencies = (
-				0F8BCEC06829541D9C97445C /* PBXTargetDependency */,
+				9CC856F7E4DD8846889AF546 /* PBXTargetDependency */,
 			);
 			name = CustomKeyboardExample;
 			productName = CustomKeyboardExample;
 			productReference = 13B07F961A680F5B00A75B9A /* CustomKeyboardExample.app */;
 			productType = "com.apple.product-type.application";
 		};
-		A56E8307C3D699B702825592 /* CustomKeyboardExtension */ = {
+		D23DBC2B4C7A60E1DEF84786 /* CustomKeyboardExtension */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 2A9AEDDD6F280CC2D000E90D /* Build configuration list for PBXNativeTarget "CustomKeyboardExtension" */;
+			buildConfigurationList = 1680E34D7A661140C09E1ED2 /* Build configuration list for PBXNativeTarget "CustomKeyboardExtension" */;
 			buildPhases = (
-				0C64C1609FAAB42B63A97D1E /* [CP] Check Pods Manifest.lock */,
-				1BA59C7B6375615C30C05060 /* Sources */,
-				896A72A22013CBCBB5C6432D /* Frameworks */,
-				86F2A01125CF43D5E4863F62 /* Resources */,
-				48538B69ED572F8D005827FE /* [CP] Copy Pods Resources */,
+				1B6839A3BAF55831EE6426BA /* [CP] Check Pods Manifest.lock */,
+				01CA568C66E829ADA2B5B17D /* Sources */,
+				98C638035DC286076D46E110 /* Frameworks */,
+				68AF4B78328B8881B659F50F /* Resources */,
+				502AAA87FA53C3FA0FCD088B /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -350,7 +381,7 @@
 			);
 			name = CustomKeyboardExtension;
 			productName = CustomKeyboardExtension;
-			productReference = 22F81CFB9FFEAE2A9B61189F /* CustomKeyboardExtension.appex */;
+			productReference = 15795E55FEBB15B20A29E73D /* CustomKeyboardExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
@@ -380,7 +411,7 @@
 			projectRoot = "";
 			targets = (
 				13B07F861A680F5B00A75B9A /* CustomKeyboardExample */,
-				A56E8307C3D699B702825592 /* CustomKeyboardExtension */,
+				D23DBC2B4C7A60E1DEF84786 /* CustomKeyboardExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -396,11 +427,11 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		86F2A01125CF43D5E4863F62 /* Resources */ = {
+		68AF4B78328B8881B659F50F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				E0817C7E5073F985BD7E3242 /* main.jsbundle in Resources */,
+				769806524ACB7E98ED2ABDB0 /* main.jsbundle in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -440,7 +471,7 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-CustomKeyboardExample/Pods-CustomKeyboardExample-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		0C64C1609FAAB42B63A97D1E /* [CP] Check Pods Manifest.lock */ = {
+		1B6839A3BAF55831EE6426BA /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -462,7 +493,7 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		48538B69ED572F8D005827FE /* [CP] Copy Pods Resources */ = {
+		502AAA87FA53C3FA0FCD088B /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -521,35 +552,41 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		01CA568C66E829ADA2B5B17D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BE2DC2242325E52AC66AF4BA /* KeyboardViewController.swift in Sources */,
+				2CF7DE389C1CC160438CA17C /* RNKeyboardBootstrap.swift in Sources */,
+				3C0DF1CB23EB6EC39E6637AC /* KeyboardBridgeModule.swift in Sources */,
+				19879FD0D743654F6814C565 /* KeyboardBridgeModule.m in Sources */,
+				18B6B2311B01DD01D4D1BA30 /* SharedServicesModule.swift in Sources */,
+				9F09E6238A7D0827DCDAFD80 /* SharedStore.swift in Sources */,
+				B5B05A4FF4F04B563A1B6B28 /* KeySound.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		13B07F871A680F5B00A75B9A /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				761780ED2CA45674006654EE /* AppDelegate.swift in Sources */,
-				D3360597EFB12E311EA18042 /* KeyboardSettingsModule.swift in Sources */,
-				17DA31819F7DF7CD9BCDD8EE /* KeyboardSettingsModule.m in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		1BA59C7B6375615C30C05060 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				2E9BBA3E890AED8E4241873B /* KeyboardViewController.swift in Sources */,
-				733215097E5BAF37BCD8C78E /* RNKeyboardBootstrap.swift in Sources */,
-				43AC3E441D7C9D7B73067B48 /* KeyboardBridgeModule.swift in Sources */,
-				96AF7C44AF2219A51791387D /* KeyboardBridgeModule.m in Sources */,
+				49375BE1D864398123B3C18B /* KeyboardSettingsModule.swift in Sources */,
+				1362F747E35732D6FB5C4726 /* KeyboardSettingsModule.m in Sources */,
+				1B89DF25E0E372923A7BCFBF /* SharedServicesModule.swift in Sources */,
+				A25574470A5F50BDA56BD72C /* SharedStore.swift in Sources */,
+				9AE279CA2E4C330B2FB974A3 /* KeySound.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		0F8BCEC06829541D9C97445C /* PBXTargetDependency */ = {
+		9CC856F7E4DD8846889AF546 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = CustomKeyboardExtension;
-			target = A56E8307C3D699B702825592 /* CustomKeyboardExtension */;
-			targetProxy = 1D1EC7B2325C2720E6E39439 /* PBXContainerItemProxy */;
+			target = D23DBC2B4C7A60E1DEF84786 /* CustomKeyboardExtension */;
+			targetProxy = 21C9E223F13CEFE2F89D1BC2 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -612,27 +649,7 @@
 			};
 			name = Release;
 		};
-		507BEDFCEA8B6ED8C6D95097 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			baseConfigurationReference = AD398ABEB6CBFFB859BE189D /* Pods-CustomKeyboardExtension.debug.xcconfig */;
-			buildSettings = {
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = CustomKeyboardExtension/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.customkeyboard.example.CustomKeyboardExtension;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = NO;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
-		};
-		614C80BFD27AB3246579DC9F /* Release */ = {
+		1CF1825AFE4F1B928587C69B /* Release */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 61960C99649604BEF61C55F2 /* Pods-CustomKeyboardExtension.release.xcconfig */;
 			buildSettings = {
@@ -652,6 +669,26 @@
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
+		};
+		5CFF627297D0810DFFF08619 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = AD398ABEB6CBFFB859BE189D /* Pods-CustomKeyboardExtension.debug.xcconfig */;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = CustomKeyboardExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.customkeyboard.example.CustomKeyboardExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
 		};
 		83CBBA201A601CBA00E9B192 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -821,11 +858,11 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		2A9AEDDD6F280CC2D000E90D /* Build configuration list for PBXNativeTarget "CustomKeyboardExtension" */ = {
+		1680E34D7A661140C09E1ED2 /* Build configuration list for PBXNativeTarget "CustomKeyboardExtension" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				614C80BFD27AB3246579DC9F /* Release */,
-				507BEDFCEA8B6ED8C6D95097 /* Debug */,
+				1CF1825AFE4F1B928587C69B /* Release */,
+				5CFF627297D0810DFFF08619 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -34,8 +34,8 @@ Commands:
   build-keyboard [outFile] [--entry-file <file>] [--dev]
       Wraps \`react-native bundle\` to produce the JS bundle the iOS extension's embedded React
       Native instance loads (both platforms run the same hand-written KeyboardApp from one
-      bundle — see example/index.js registering both "KeyboardApp" and your app's own component
-      name). Re-run whenever your JS changes; the output is meant to be committed alongside your
+      bundle — see example/index.js registering both your keyboard and your app's own
+      component). Re-run whenever your JS changes; the output is meant to be committed alongside your
       iOS extension's other files.
       Default outFile: ios/CustomKeyboardExtension/main.jsbundle
       Default --entry-file: index.js
@@ -84,9 +84,12 @@ end
   }
   process.exit(result.status ?? 1);
 } else if (command === 'build-keyboard') {
-  const positional = rest.filter((arg) => !arg.startsWith('--'));
-  const outFile = path.resolve(process.cwd(), positional[0] || 'ios/CustomKeyboardExtension/main.jsbundle');
   const entryFlagIndex = rest.indexOf('--entry-file');
+  // The flag's value isn't the output path — treating it as one would overwrite the entry file.
+  const positional = rest.filter(
+    (arg, i) => !arg.startsWith('--') && (entryFlagIndex === -1 || i !== entryFlagIndex + 1),
+  );
+  const outFile = path.resolve(process.cwd(), positional[0] || 'ios/CustomKeyboardExtension/main.jsbundle');
   const entryFile = entryFlagIndex !== -1 ? rest[entryFlagIndex + 1] : 'index.js';
   const dev = rest.includes('--dev');
 

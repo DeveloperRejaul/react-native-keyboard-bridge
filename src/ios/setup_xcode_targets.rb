@@ -21,6 +21,7 @@
 # `gem install xcodeproj` or point GEM_PATH at a Ruby environment that has it (e.g. the one
 # bundled with a local CocoaPods install).
 
+require 'json'
 require 'xcodeproj'
 require 'pathname'
 
@@ -72,8 +73,10 @@ proj.main_group.files.select { |f| f.path == "#{ext_name}/Info.plist" }.each(&:r
 # The app target's own KeyboardSettingsModule file references live in the same shared-source
 # group removed above, so its build-phase entries need clearing too, before re-adding them from a
 # freshly created group below.
+shared_sources = %w[SharedServicesModule.swift SharedStore.swift KeySound.swift]
+app_sources = %w[KeyboardSettingsModule.swift KeyboardSettingsModule.m] + shared_sources
 app_target.source_build_phase.files
-  .select { |f| f.file_ref&.path.to_s.end_with?('KeyboardSettingsModule.swift', 'KeyboardSettingsModule.m') }
+  .select { |f| app_sources.include?(File.basename(f.file_ref&.path.to_s)) }
   .each(&:remove_from_project)
 
 # -- App-owned extension folder (branding + generated compiled JS, not shared library code) -----
@@ -130,6 +133,35 @@ unless info_plist_path.exist?
   PLIST
   puts "Scaffolded #{info_plist_path} — edit CFBundleDisplayName to brand your own keyboard."
 end
+
+# app.json is the single source of the names index.js and the native side share. Plists are only
+# rewritten when a value actually changes.
+def update_plist(path, values)
+  plist = File.exist?(path) ? Xcodeproj::Plist.read_from_path(path.to_s) : {}
+  return if values.all? { |key, value| plist[key] == value }
+
+  Xcodeproj::Plist.write_to_path(plist.merge(values), path.to_s)
+  puts "Updated #{values.keys.join(', ')} in #{path}"
+end
+
+app_json_path = ios_dir.join('..', 'app.json')
+app_json = app_json_path.exist? ? JSON.parse(app_json_path.read) : {}
+keyboard_name = app_json.dig('keyboard', 'name') || app_json['name']
+app_group_id = app_json.dig('keyboard', 'ios', 'appGroup')
+update_plist(info_plist_path, 'KeyboardComponentName' => keyboard_name) if keyboard_name
+
+# Lets the app and the extension, two processes, share storage (SharedStore.swift).
+def enable_app_group(target, group_id, ios_dir, default_folder)
+  target.build_configurations.each do |config|
+    info_plist = config.build_settings['INFOPLIST_FILE']
+    update_plist(ios_dir.join(info_plist.sub('$(SRCROOT)/', '')), 'KeyboardAppGroup' => group_id) if info_plist
+    config.build_settings['CODE_SIGN_ENTITLEMENTS'] ||= "#{default_folder}/#{target.name}.entitlements"
+    entitlements = ios_dir.join(config.build_settings['CODE_SIGN_ENTITLEMENTS'].sub('$(SRCROOT)/', ''))
+    key = 'com.apple.security.application-groups'
+    current = entitlements.exist? ? Xcodeproj::Plist.read_from_path(entitlements.to_s)[key] || [] : []
+    update_plist(entitlements, key => current | [group_id])
+  end
+end
 bundle_path = app_ext_dir.join('main.jsbundle')
 unless bundle_path.exist?
   File.write(bundle_path, "// Placeholder — run `npx react-native-keyboard-bridge build-keyboard #{bundle_path}` to replace this.\n")
@@ -155,7 +187,9 @@ source_files = %w[
   KeyboardBridgeModule.swift
   KeyboardBridgeModule.m
 ].map { |rel| lib_group.new_reference(rel) }
-source_files.each { |ref| ext_target.source_build_phase.add_file_reference(ref) }
+shared_refs = shared_sources.map { |rel| lib_group.new_reference(rel) }
+(source_files + shared_refs).each { |ref| ext_target.source_build_phase.add_file_reference(ref) }
+lib_group.new_reference('SharedServicesMethods.h')
 
 app_group = proj.main_group.new_group("#{ext_name}App", ext_name)
 info_plist_ref = app_group.new_reference('Info.plist')
@@ -190,7 +224,15 @@ puts "Created target #{ext_name} (bundle id #{app_bundle_id}.#{ext_name})"
   ref = lib_group.new_reference(rel)
   app_target.source_build_phase.add_file_reference(ref)
 end
+shared_refs.each { |ref| app_target.source_build_phase.add_file_reference(ref) }
 puts "Added KeyboardSettingsModule to #{app_target.name} app target"
+
+if app_group_id
+  enable_app_group(app_target, app_group_id, ios_dir, app_target.name)
+  enable_app_group(ext_target, app_group_id, ios_dir, ext_name)
+  puts "Enabled App Group #{app_group_id}. Set RequestsOpenAccess to true in #{info_plist_path} for the" \
+       ' keyboard to write shared data and use the clipboard, key sounds and haptics.'
+end
 
 proj.save
 puts 'Saved project'

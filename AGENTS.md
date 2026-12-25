@@ -46,7 +46,8 @@ src/                      <- the only published package
                             - KeyboardViewController (extends UIInputViewController)
                             - RNKeyboardBootstrap: boots real React Native (Hermes +
                               JSI + Fabric, via RCTReactNativeFactory/RCTRootViewFactory)
-                              and requests the same "KeyboardApp" surface Android's
+                              and requests the same keyboard surface (named by
+                              app.json, see ADR-011) Android's
                               ReactHost renders — see ADR-008 (supersedes ADR-005's
                               JavaScriptCore mini-runtime, itself supersedes ADR-001/
                               ADR-004's schema-only design)
@@ -65,6 +66,11 @@ docs/
                              anything about the iOS rendering strategy, the
                              Android/iOS API surface, or the package layout
 ```
+
+### ADR-011: app-owned configuration, no app-specific code
+Anything that varies per app (component name, initial heights, extra native packages) comes from
+the `keyboard` object in the consumer's `app.json`; storage keys and limits are function
+arguments. Never hard-code one app's names, keys or sizes in `src/`.
 
 ### ADR-010: flattened `packages/react-native/` to `src/`
 The repo used to nest the only published package under `packages/react-native/` (a
